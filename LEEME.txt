@@ -1,0 +1,22 @@
+IZQUIERDO · web (cuarta versión)
+
+VER EN VISUAL STUDIO CODE
+1. Descomprime y abre la carpeta (Archivo > Abrir carpeta).
+2. Extensión "Live Server" > clic derecho en index.html > "Open with Live Server".
+Necesitas internet: Inter y Space Grotesk se cargan desde Google Fonts.
+
+ARCHIVOS
+index.html  estructura y textos (lorem ipsum y huecos grises .ph/.card/.logo se sustituyen aquí)
+styles.css  colores y tipografías (arriba del todo), diseño
+main.js     animaciones (GSAP + ScrollTrigger, en vendor/)
+assets/     hero.webp (tu HERO.png), hero2.webp, logos
+
+HERO: es tu HERO.png tal cual. Los enlaces Menú, Contacto, Instagram y TikTok son zonas invisibles
+sobre la imagen (clase "hit" en index.html). Las píldoras reales salen cuando la cortina cubre la parte de arriba. En móvil hace falta una versión vertical del HERO.
+FORMULARIO: en main.js, ENDPOINT está vacío; mientras tanto abre tu correo.
+
+proyectos.html: página con todos los proyectos (filtro, lista y ficha); se enlaza desde el footer y el menú.
+FLECHA: assets/flecha.svg es la única flecha de la web (clase .arw).
+
+projects.js: datos de los 4 proyectos (textos, categorías, imágenes y vídeos) y el reproductor automático. Para cambiar un proyecto edita solo ese archivo.
+assets/proyectos/: imágenes y vídeos optimizados de cada proyecto.

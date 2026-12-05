@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Proyectos — IZQUIERDO</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=Space+Grotesk:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body class="pj-body">
+<main class="pj">
+ <header class="pj__head"><a class="pill pill--c pj__back" href="index.html#trabajos"><i class="arr"><span><i class="arw"></i></span></i><span class="lbl">Volver al portafolio</span></a><h1>Proyectos</h1></header>
+ <section class="pj__media" aria-live="polite"><div class="pl" data-pl></div></section>
+ <aside class="pj__info">
+  <div data-info></div>
+  <div class="pj__bar"><button type="button" data-prev aria-label="Anterior"><i class="arw" style="transform:scaleX(-1);width:16px;height:16px"></i></button>
+   <select data-filter aria-label="Filtrar por disciplina"><option value="">Todos</option><option>Branding</option><option>Campaña</option><option>RRSS</option></select>
+   <button type="button" data-next aria-label="Siguiente"><i class="arw" style="width:16px;height:16px"></i></button></div>
+  <ul class="pj__list" data-list></ul>
+ </aside>
+ <nav class="pj__legal"><a href="#">Aviso legal</a><a href="#">Privacidad</a><a href="#">Cookies</a></nav>
+</main>
+<script src="projects.js"></script>
+<script>
+(function(){
+  var $=function(s){return document.querySelector(s)}, list=$('[data-list]'), sel=$('[data-filter]'), cur=-1, vis=[], player=null, busy=false;
+  /* letras con efecto ola en el botón de volver (igual que Contacto) */
+  Array.prototype.forEach.call(document.querySelectorAll('.lbl'),function(l){var t=l.textContent,n=t.length,w=document.createElement('span');w.className='rl';w.setAttribute('aria-label',t);
+    t.split('').forEach(function(ch,i){var c=document.createElement('span');c.className='rl__c';c.setAttribute('aria-hidden','true');c.style.setProperty('--d',Math.abs(i-(n-1)/2).toFixed(1));c.innerHTML='<b>'+ch+'</b><b>'+ch+'</b>';w.appendChild(c)});l.textContent='';l.appendChild(w)});
+  function show(k,fromEl){
+    var p=vis[k]; if(!p||(cur>=0&&(busy||k===cur)))return;
+    var host=$('.pj__media'), info=$('[data-info]');
+    info.innerHTML=window.projectInfo(p); if(info.animate) info.animate([{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],{duration:600,easing:'cubic-bezier(.16,1,.3,1)'});
+    if(cur<0||!fromEl){ if(player) player.destroy(); host.innerHTML='<div class="pl" data-pl></div>'; player=window.mountPlayer($('[data-pl]'),p); }
+    else { busy=true; player=window.swapPlayer(host,player,p,fromEl,function(){busy=false}); }
+    cur=k; Array.prototype.forEach.call(list.children,function(li,j){li.classList.toggle('on',j===k)});
+  }
+  function thumb(k){return list.children[k].querySelector('.t')}
+  function build(){ vis=window.PROJECTS.filter(function(p){return !sel.value||p.cat.indexOf(sel.value)>-1}); list.innerHTML=''; cur=-1;
+    vis.forEach(function(p,j){var li=document.createElement('li'); li.innerHTML='<span class="n">'+String(j+1).padStart(2,'0')+'</span><span class="t" style="background-image:url('+p.cover+')"></span><span>'+p.name+'</span><span>'+p.cat.join(' · ')+'</span>'; li.onclick=function(){show(j,thumb(j))}; list.appendChild(li)}); show(0); }
+  sel.onchange=build;
+  $('[data-prev]').onclick=function(){var k=(cur-1+vis.length)%vis.length; show(k,thumb(k))};
+  $('[data-next]').onclick=function(){var k=(cur+1)%vis.length; show(k,thumb(k))};
+  build();
+})();
+</script>
+</body>
+</html>
