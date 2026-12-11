@@ -1,22 +1,33 @@
-IZQUIERDO · web (cuarta versión)
+IZQUIERDO · web v2
+==================
+Abrir: carpeta en VS Code → Live Server sobre index.html (o subir tal cual a GitHub Pages).
+Sin librerías externas: solo HTML, CSS y JS. Fuente Inter Regular alojada en /fonts. Sin cookies ni páginas legales.
 
-VER EN VISUAL STUDIO CODE
-1. Descomprime y abre la carpeta (Archivo > Abrir carpeta).
-2. Extensión "Live Server" > clic derecho en index.html > "Open with Live Server".
-Necesitas internet: Inter y Space Grotesk se cargan desde Google Fonts.
+IMÁGENES DE PROYECTOS (mañana)
+1) Portadas de la HOME  →  assets/proyectos/<proyecto>/rectangulo-horizontal.webp   (PC)
+                           assets/proyectos/<proyecto>/rectangulo-vertical.webp     (móvil)
+   También vale .jpg o .png con el mismo nombre. Carpetas (créalas):
+   maruja, borras, pica2, bay, atay, chulapo, voz-caballa, bravas, fragua
+   Mientras no existan, el rectángulo se queda gris.
+2) Carrusel de cada proyecto → copia las imágenes/vídeos a esa misma carpeta y apunta sus nombres, en orden,
+   en js/slides.js (hay un ejemplo arriba). Imágenes .webp/.jpg/.png, vídeos .mp4/.webm (sin sonido, en bucle).
+   VOZ CABALLA muestra una vista interactiva de vozcaballa.com (iframe) en lugar de imágenes.
 
-ARCHIVOS
-index.html  estructura y textos (lorem ipsum y huecos grises .ph/.card/.logo se sustituyen aquí)
-styles.css  colores y tipografías (arriba del todo), diseño
-main.js     animaciones (GSAP + ScrollTrigger, en vendor/)
-assets/     hero.webp (tu HERO.png), hero2.webp, logos
+TEXTOS
+- Todos los textos (es/en/fr/zh) y los 9 proyectos están en herramientas/data.py.
+  Tras editarlos:  python herramientas/build.py   (regenera js/data.js y todos los HTML).
+- IMPORTANTE antes de publicar: cambia SITE = 'https://TU-DOMINIO.com' en herramientas/data.py y vuelve a ejecutar build.py
+  (afecta a canonical, sitemap.xml, robots.txt, llms.txt y datos estructurados).
 
-HERO: es tu HERO.png tal cual. Los enlaces Menú, Contacto, Instagram y TikTok son zonas invisibles
-sobre la imagen (clase "hit" en index.html). Las píldoras reales salen cuando la cortina cubre la parte de arriba. En móvil hace falta una versión vertical del HERO.
-FORMULARIO: en main.js, ENDPOINT está vacío; mientras tanto abre tu correo.
+IDIOMA
+- Se detecta solo (zh / en / fr / es; si el dispositivo está en otro idioma → inglés). El botón ES / EN lo cambia y se recuerda.
 
-proyectos.html: página con todos los proyectos (filtro, lista y ficha); se enlaza desde el footer y el menú.
-FLECHA: assets/flecha.svg es la única flecha de la web (clase .arw).
+ESTRUCTURA
+index.html (home) · sobre-mi.html · contacto.html · proyectos/<proyecto>.html · 404.html
+css/style.css · js/app.js (idioma, cursor, dock) · js/home.js · js/project.js · js/about.js · js/contact.js · js/data.js (generado) · js/slides.js
+assets/: sobre.mp4 (vídeo Sobre mí), tel.webm / tel.webp (teléfono transparente), logos, iconos, og-image.jpg
 
-projects.js: datos de los 4 proyectos (textos, categorías, imágenes y vídeos) y el reproductor automático. Para cambiar un proyecto edita solo ese archivo.
-assets/proyectos/: imágenes y vídeos optimizados de cada proyecto.
+PORTADAS ANIMADAS
+- Ningún proyecto usa ahora portada animada (todas son imagen estática). Se activa en js/slides.js → COVERS.
+- Para animar otro proyecto (p. ej. CHULAPO): exporta el vídeo en WebM VP9 con canal alfa (o súbelo a un conversor), guárdalo como
+  assets/proyectos/chulapo/rectangulo-horizontal.webm y rectangulo-vertical.webm y añade la línea en COVERS. Mantén la proporción del rectángulo.

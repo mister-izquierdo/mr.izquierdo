@@ -1,10 +1,24 @@
-# Mr_Izquierdo
+# Mr. Izquierdo (Alex Izquierdo)
+> Director creativo independiente, diseñador gráfico, editor de vídeo e IA manager. Madrid, España. Disponible para el mundo entero.
+> Independent creative director, graphic designer and video editor based in Madrid, Spain. Available worldwide.
 
-> Auditoría de marca gratuita para restaurantes y negocios gastronómicos en Madrid.
+Construye marcas sin competir por precio: branding, rebranding, campañas de comunicación y redes sociales, diseño web.
 
-## Página principal
-- https://mrizquierdo.com/: Auditoría gratuita de 45 minutos con diagnóstico de branding, identidad visual y comunicación.
+## Páginas
+- [Inicio / Portfolio](https://mrizquierdo.com/): pila de proyectos
+- [Sobre mí](https://mrizquierdo.com/sobre-mi.html)
+- [Contacto](https://mrizquierdo.com/contacto.html): info.mr.izquierdo@gmail.com · +34 648 74 97 85 · https://www.instagram.com/mr_izquierdo/
 
-## Información legal
-- https://mrizquierdo.com/privacy.html: Política de privacidad.
-- https://mrizquierdo.com/cookies.html: Política de cookies.
+## Proyectos
+- [Maruja](https://mrizquierdo.com/proyectos/maruja.html) (2026, Re-branding): Rebranding para Chocolates Maruja. Una revisión de su identidad visual para construir un lenguaje propio, capaz de conectar su legado con una nueva forma de presentarse al mundo. Tradición sí, pero sin quedarse anclado en el pasado, porque hasta las mascotas de marca se vuelven mayores.
+- [Borrás](https://mrizquierdo.com/proyectos/borras.html) (2026, Re-branding): Rebranding para Café Borrás. Una nueva identidad visual que recupera la esencia de la marca y lo lleva a otro terreno, el minimalismo editorial, sin perder su esencia y dotándole de una mirada algo más contemporánea. Porque el café de siempre también merece una imagen a la altura.
+- [Pica2](https://mrizquierdo.com/proyectos/pica2.html) (2025, Branding): PICA2 nació como un estudio de diseño gráfico con bastante poca intención de pasar desapercibido. La idea, construir una identidad con la misma actitud que sus proyectos, descarado y con algo de picardía. El rojo, el fuego y la chispa fueron el punto de partida de una premisa muy sencilla, si vas a hacer algo, que se note que has estado ahí.
+- [Bay](https://mrizquierdo.com/proyectos/bay.html) (2025, Branding y Campaña RRSS): ¿Cómo anunciar una fiesta en Ceuta? Muy sencillo, atracar la tienda de DEWE en colaboración con una influencer, la policía nacional y los medios de comunicación locales. Esta campaña digital convirtió un falso atraco que terminó desvelando lo que nadie esperaba, todo era una fiesta, en el tema de conversación de toda una ciudad.
+- [Atay](https://mrizquierdo.com/proyectos/atay.html) (2026, Branding): Atay nace de una pregunta ¿cómo llevar una tradición tan arraigada como el té moruno a un mercado como el español sin que pierda su esencia? Un proyecto de branding que exigió investigar y entender la cultura marroquí para traducir sus códigos, rituales y formas de entender el lujo en una identidad capaz de conectar dos mundos. Y todo esto, en un sobre, que aproveche.
+- [Chulapo](https://mrizquierdo.com/proyectos/chulapo.html) (2026, Campaña RRSS y diseño gráfico): Una colaboración con Striped 95 para dar vida a Chulapo, un drop que reinterpreta la esencia castiza desde una mirada contemporánea. Desarrollamos la campaña de RRSS de principio a fin, con vídeo hero y producción fotográfica para web. Una mezcla de identidad, cultura urbana y mucho Madrid.
+- [Voz caballa](https://mrizquierdo.com/proyectos/voz-caballa.html) (2026, Diseño de web): VOZ CABALLA es un archivo digital de testimonios de ciudadanos de Ceuta sobre las consecuencias de los acontecimientos del verano de 2026. Una web documental, seria y moderna, pensada sobre todo para móvil, donde detrás de cada cifra hay una historia.
+- [Bravas](https://mrizquierdo.com/proyectos/bravas.html) (2025, Branding): Bravas, una marca de cervezas en lata pensada para una generación que no necesita demasiadas excusas para abrir una. Sin gluten, con un 5% de alcohol y una misión bastante importante, ponerle remedio al infierno de calor que se vive en Madrid en pleno julio. Un proyecto de branding con una personalidad fresca y descarada.
+- [Fragua](https://mrizquierdo.com/proyectos/fragua.html) (2025, Branding): Fragua del Viento es un proyecto de branding de una marca de vinos que quería salirse un poco del guion. Lejos de etiquetas recargadas y ornamentos de siempre, la propuesta apuesta por una identidad minimalista, elegante y contemporánea. Porque una botella también puede tener mucho que decir sin necesidad de abrir la boca, solo descórchala.
+
+## Idiomas
+La web se muestra automáticamente en español, inglés, francés o chino según el dispositivo.

@@ -1,0 +1,163 @@
+# -*- coding: utf-8 -*-
+# FUENTE ÚNICA de textos y proyectos. build.py genera de aquí js/data.js y todos los HTML.
+L = ['es', 'en', 'fr', 'zh']
+SITE = 'https://mrizquierdo.com'   # <- cambia por tu dominio real al publicar
+PHONE = '+34648749785'
+PHONE_TXT = '(+34) 648 74 97 85'
+MAIL = 'info.mr.izquierdo@gmail.com'
+INSTA = 'https://www.instagram.com/mr_izquierdo/'
+TIKTOK = 'https://www.tiktok.com/@mr_izquierdo'
+
+def t(es, en, fr, zh): return dict(es=es, en=en, fr=fr, zh=zh)
+
+UI = {
+ 'portfolio': t('Portfolio', 'Portfolio', 'Portfolio', '作品集'),
+ 'you': t('Tú', 'You', 'Toi', '你'),
+ 'me': t('Yo', 'Me', 'Moi', '我'),
+ 'snd': t('Música', 'Music', 'Musique', '音乐'),
+ 'click': t('Click aquí', 'Click here', 'Clique ici', '点击这里'),
+ 'p_name': t('Proyecto', 'Project', 'Projet', '项目'),
+ 'p_cat': t('Categoría', 'Category', 'Catégorie', '类别'),
+ 'p_prog': t('Programas', 'Software', 'Logiciels', '软件'),
+ 'p_year': t('Año', 'Year', 'Année', '年份'),
+ 'p_role': t('Role', 'Role', 'Rôle', '职责'),
+ 'info': t('Info del proyecto', 'Project info', 'Infos du projet', '项目信息'),
+ 'prev': t('Proyecto anterior', 'Previous project', 'Projet précédent', '上一个项目'),
+ 'next': t('Proyecto siguiente', 'Next project', 'Projet suivant', '下一个项目'),
+ 'dock_home': t('Inicio', 'Home', 'Accueil', '首页'),
+ 'dock_home2': t('Proyectos', 'Projects', 'Projets', '项目'),
+ 'dock_about': t('Sobre mí', 'About me', 'À propos', '关于我'),
+ 'dock_contact': t('Contacto', 'Contact', 'Contact', '联系'),
+ 'and': t('y', 'and', 'et', '和'),
+ 'ia': t('IA', 'AI', 'IA', 'AI'),
+ 'a_write': t('Escríbeme', 'Write to me', 'Écris-moi', '给我写信'),
+ 'a_proj': t('Proyectos', 'Projects', 'Projets', '项目'),
+ 'c_call': t('Dame un call', 'Give me a call', 'Appelle-moi', '打个电话'),
+ 'c_write': t('Escríbeme', 'Write to me', 'Écris-moi', '给我写信'),
+ 'c_wa': t('Escribir por WhatsApp', 'Message on WhatsApp', 'Écrire sur WhatsApp', '通过 WhatsApp 发消息'),
+ 'c_tel': t('Llamar', 'Call', 'Appeler', '拨打电话'),
+ 'c_close': t('Cerrar', 'Close', 'Fermer', '关闭'),
+ 'f_h1': t('Características', 'Features', 'Caractéristiques', '特点'),
+ 'f_h2': t('Especialidades', 'Specialties', 'Spécialités', '专长'),
+ 'f_h3': t('Contacto', 'Contact', 'Contact', '联系方式'),
+ 'f_h4': t('Básico', 'Basics', 'Infos', '基本信息'),
+ 'f_1': t('Director Creativo Independiente<br>Diseñador Gráfico<br>Editor de Vídeos<br>IA Manager',
+          'Independent Creative Director<br>Graphic Designer<br>Video Editor<br>AI Manager',
+          'Directeur créatif indépendant<br>Graphiste<br>Monteur vidéo<br>AI Manager',
+          '独立创意总监<br>平面设计师<br>视频剪辑师<br>AI 经理'),
+ 'f_2': t('Campañas de comunicación<br>Content Manager (RRSS)<br>Diseño Web<br>Branding',
+          'Communication campaigns<br>Content Manager (social media)<br>Web design<br>Branding',
+          'Campagnes de communication<br>Content Manager (réseaux sociaux)<br>Design web<br>Branding',
+          '传播活动<br>内容经理（社交媒体）<br>网页设计<br>品牌设计'),
+ 'f_3': t('Instagram', 'Instagram', 'Instagram', 'Instagram'),
+ 'f_4': t('Madrid, España, 28015<br>Disponible para el mundo entero',
+          'Madrid, Spain, 28015<br>Available worldwide',
+          'Madrid, Espagne, 28015<br>Disponible dans le monde entier',
+          '西班牙马德里，28015<br>全球可约'),
+ 'nf_t': t('Esta página no existe', 'This page does not exist', "Cette page n'existe pas", '该页面不存在'),
+ 'nf_a': t('Volver al inicio', 'Back to home', "Retour à l'accueil", '返回首页'),
+ 'h1_home': t('Mr. Izquierdo, director creativo y diseñador gráfico: portfolio de branding y campañas',
+              'Mr. Izquierdo, creative director and graphic designer: branding and campaign portfolio',
+              'Mr. Izquierdo, directeur créatif et graphiste : portfolio de branding et de campagnes',
+              'Mr. Izquierdo，创意总监与平面设计师：品牌与传播作品集'),
+ # texto Sobre mí. [[...]] = frase que se "selecciona" en la animación
+ 'ab1': t('Soy Alex Izquierdo, aunque seguramente me conozcas como [[Mr. Izquierdo]], Un culo inquieto al que le gusta darle vueltas a las cosas. Me dedico a construir marcas sin competir por precio ¿Quieres ser un NPC más? Joder, dale una vuelta a tu marca va.',
+          "I'm Alex Izquierdo, though you probably know me as [[Mr. Izquierdo]], a restless soul who loves turning things over. I build brands without competing on price. Want to be just another NPC? Come on, give your brand a rethink.",
+          "Je suis Alex Izquierdo, mais tu me connais sûrement comme [[Mr. Izquierdo]], un esprit agité qui aime retourner les choses dans tous les sens. Je construis des marques sans jouer sur le prix. Tu veux être un PNJ de plus ? Allez, repense ta marque.",
+          '我是 Alex Izquierdo，不过你多半认识我的名字：[[Mr. Izquierdo]]，一个坐不住、爱把事情翻来覆去琢磨的人。我做品牌，从不靠价格竞争。想当个路人 NPC 吗？来吧，重新想想你的品牌。'),
+ 'ab2': t('Tengo una teoría: [[tu marca es lo que dicen de ti cuando no estás delante]] y la razón por la que el cliente te elige a ti y no al de enfrente. Porque hacer macarrones sabe todo el mundo, pero ponerles las especias adecuadas... eso sí es aura.',
+          "I have a theory: [[your brand is what people say about you when you're not in the room]], and the reason a client picks you and not the one across the street. Anyone can cook macaroni, but adding the right spices... that's aura.",
+          "J'ai une théorie : [[ta marque, c'est ce qu'on dit de toi quand tu n'es pas là]], et la raison pour laquelle le client te choisit toi et pas celui d'en face. Faire des macaronis, tout le monde sait le faire, mais y mettre les bonnes épices... ça, c'est de l'aura.",
+          '我有个理论：[[品牌就是你不在场时别人怎么说你]]，也是客户选你而不选对面那家的原因。做通心粉谁都会，但加上恰到好处的香料……那才叫气场。'),
+ 'ab3': t('Así que considera esto [[nuestra primera cita]]. Podemos hablar de tu marca, de tus redes sociales o lo que surja. Y si quieres tips gratis pásate por mis redes que invita la casa va. Importante: no soy un vendehumos. Aquí hay algo claro, si tú ganas yo también PUNTO.',
+          "So consider this [[our first date]]. We can talk about your brand, your social media or whatever comes up. And if you want free tips, drop by my socials, it's on the house. Important: I'm not a snake-oil salesman. One thing is clear here: if you win, I win too. PERIOD.",
+          "Alors considère ça comme [[notre premier rendez-vous]]. On peut parler de ta marque, de tes réseaux sociaux ou de ce qui vient. Et si tu veux des conseils gratuits, passe sur mes réseaux, c'est la maison qui offre. Important : je ne suis pas un vendeur de vent. Une chose est claire : si tu gagnes, je gagne aussi. POINT.",
+          '所以就把这次当作[[我们的第一次约会]]吧。我们可以聊聊你的品牌、你的社交媒体，或者随便什么话题。想要免费小技巧，就来我的社交账号逛逛，算我请客。重要的是：我不是忽悠大师。有一点很明确：你赢，我也赢。就这样。'),
+ # SEO por página
+ 'm_home': t('Mr. Izquierdo | Director creativo y diseñador gráfico en Madrid', 'Mr. Izquierdo | Creative director and graphic designer in Madrid', 'Mr. Izquierdo | Directeur créatif et graphiste à Madrid', 'Mr. Izquierdo | 马德里创意总监与平面设计师'),
+ 'd_home': t('Portfolio de Alex Izquierdo (Mr. Izquierdo): branding, rebranding, campañas de redes sociales y diseño web. Proyectos: Maruja, Borrás, PICA2, BAY, Atay, Chulapo, Voz Caballa, Bravas y Fragua.',
+             'Portfolio of Alex Izquierdo (Mr. Izquierdo): branding, rebranding, social media campaigns and web design. Projects: Maruja, Borrás, PICA2, BAY, Atay, Chulapo, Voz Caballa, Bravas and Fragua.',
+             'Portfolio d\'Alex Izquierdo (Mr. Izquierdo) : branding, rebranding, campagnes sur les réseaux sociaux et design web. Projets : Maruja, Borrás, PICA2, BAY, Atay, Chulapo, Voz Caballa, Bravas et Fragua.',
+             'Alex Izquierdo（Mr. Izquierdo）的作品集：品牌设计、品牌重塑、社交媒体活动与网页设计。'),
+ 'm_about': t('Sobre mí | Mr. Izquierdo', 'About me | Mr. Izquierdo', 'À propos | Mr. Izquierdo', '关于我 | Mr. Izquierdo'),
+ 'd_about': t('Alex Izquierdo, director creativo independiente, diseñador gráfico y editor de vídeo. Construyo marcas sin competir por precio.',
+              'Alex Izquierdo, independent creative director, graphic designer and video editor. I build brands without competing on price.',
+              'Alex Izquierdo, directeur créatif indépendant, graphiste et monteur vidéo. Je construis des marques sans jouer sur le prix.',
+              'Alex Izquierdo，独立创意总监、平面设计师与视频剪辑师。我做品牌，不靠价格竞争。'),
+ 'm_contact': t('Contacto | Mr. Izquierdo', 'Contact | Mr. Izquierdo', 'Contact | Mr. Izquierdo', '联系 | Mr. Izquierdo'),
+ 'd_contact': t('Habla con Mr. Izquierdo: llama o escribe por WhatsApp al +34 648 74 97 85 o envía un e-mail a info.mr.izquierdo@gmail.com.',
+                'Talk to Mr. Izquierdo: call or message on WhatsApp at +34 648 74 97 85 or email info.mr.izquierdo@gmail.com.',
+                'Parle à Mr. Izquierdo : appelle ou écris sur WhatsApp au +34 648 74 97 85 ou envoie un e-mail à info.mr.izquierdo@gmail.com.',
+                '联系 Mr. Izquierdo：拨打或通过 WhatsApp 联系 +34 648 74 97 85，或发送邮件至 info.mr.izquierdo@gmail.com。'),
+}
+
+CAT = {
+ 'rebranding': t('Re-branding', 'Re-branding', 'Re-branding', '品牌重塑'),
+ 'branding': t('Branding', 'Branding', 'Branding', '品牌设计'),
+ 'brand_rrss': t('Branding y Campaña RRSS', 'Branding & social media campaign', 'Branding et campagne réseaux sociaux', '品牌设计与社交媒体活动'),
+ 'rrss_gd': t('Campaña RRSS y diseño gráfico', 'Social media campaign & graphic design', 'Campagne réseaux sociaux et design graphique', '社交媒体活动与平面设计'),
+ 'web': t('Diseño de web', 'Web design', 'Design web', '网页设计'),
+}
+ROLE = {  # clave: textos por idioma
+ 'dir': t('Director creativo', 'Creative director', 'Directeur créatif', '创意总监'),
+ 'art': t('artístico', 'art director', 'directeur artistique', '艺术总监'),
+ 'gd': t('diseñador gráfico', 'graphic designer', 'graphiste', '平面设计师'),
+ 'mg': t('motion grapher', 'motion grapher', 'motion designer', '动态图形设计师'),
+ 'cm': t('CM', 'community manager', 'community manager', '社群运营'),
+ 'dev': t('programador', 'developer', 'développeur', '程序员'),
+}
+P_BASE = ['Figma', 'Adobe Illustrator', 'Adobe Photoshop']
+
+def P(slug, name, cat, progs, year, role, desc, order, home=None):
+    return dict(slug=slug, name=name, cat=cat, progs=progs, year=year, role=role, desc=desc, n=order)
+
+PROJECTS = [
+ P('maruja', 'MARUJA', 'rebranding', ['Figma', 'Adobe Illustrator', '@ia', '@and', 'Adobe Photoshop'], '2026', ['dir', 'art', 'gd'],
+   t('Rebranding para Chocolates Maruja. Una revisión de su identidad visual para construir un lenguaje propio, capaz de conectar su legado con una nueva forma de presentarse al mundo. Tradición sí, pero sin quedarse anclado en el pasado, porque hasta las mascotas de marca se vuelven mayores.',
+     'Rebranding for Chocolates Maruja. A review of its visual identity to build a language of its own, one that connects its legacy with a new way of presenting itself to the world. Tradition yes, but without staying stuck in the past, because even brand mascots grow older.',
+     "Rebranding pour Chocolates Maruja. Une révision de son identité visuelle pour construire un langage propre, capable de relier son héritage à une nouvelle façon de se présenter au monde. La tradition oui, mais sans rester ancré dans le passé, car même les mascottes de marque vieillissent.",
+     'Chocolates Maruja 的品牌重塑。重新梳理其视觉形象，打造专属的品牌语言，把传承与面向世界的新表达连接起来。尊重传统，但不困在过去，毕竟连品牌吉祥物也会长大。'), 1),
+ P('borras', 'BORRÁS', 'rebranding', ['Figma', 'Adobe Illustrator', '@ia', '@and', 'Adobe Photoshop'], '2026', ['dir', 'art', 'gd'],
+   t('Rebranding para Café Borrás. Una nueva identidad visual que recupera la esencia de la marca y lo lleva a otro terreno, el minimalismo editorial, sin perder su esencia y dotándole de una mirada algo más contemporánea. Porque el café de siempre también merece una imagen a la altura.',
+     'Rebranding for Café Borrás. A new visual identity that recovers the essence of the brand and takes it to another territory, editorial minimalism, without losing its essence and giving it a more contemporary look. Because the everyday coffee also deserves an image to match.',
+     "Rebranding pour Café Borrás. Une nouvelle identité visuelle qui retrouve l'essence de la marque et l'emmène vers un autre terrain, le minimalisme éditorial, sans perdre son essence et en lui donnant un regard plus contemporain. Parce que le café de toujours mérite lui aussi une image à sa hauteur.",
+     'Café Borrás 的品牌重塑。全新的视觉形象找回品牌的本质，并将其带入另一片天地——编辑式极简主义，在不失本色的同时多了几分当代气质。因为一直陪伴我们的那杯咖啡，也值得拥有与之相配的形象。'), 2),
+ P('pica2', 'PICA2', 'branding', ['Figma', 'Adobe Illustrator', 'Adobe Photoshop', 'Adobe After Effects', 'Visual Studio Code', 'Adobe Premier', 'CapCut', '@and', '@ia'], '2025', ['dir', 'art', 'gd'],
+   t('PICA2 nació como un estudio de diseño gráfico con bastante poca intención de pasar desapercibido. La idea, construir una identidad con la misma actitud que sus proyectos, descarado y con algo de picardía. El rojo, el fuego y la chispa fueron el punto de partida de una premisa muy sencilla, si vas a hacer algo, que se note que has estado ahí.',
+     "PICA2 was born as a graphic design studio with very little intention of going unnoticed. The idea: build an identity with the same attitude as its projects, cheeky and with a bit of mischief. Red, fire and spark were the starting point of a very simple premise: if you're going to do something, make sure people can tell you were there.",
+     "PICA2 est né comme un studio de design graphique avec très peu d'intention de passer inaperçu. L'idée : construire une identité avec la même attitude que ses projets, culottée et avec une pointe de malice. Le rouge, le feu et l'étincelle ont été le point de départ d'une prémisse très simple : si tu fais quelque chose, que ça se voie que tu étais là.",
+     'PICA2 诞生之初就是一家丝毫不想低调的平面设计工作室。我们的想法是：让品牌形象拥有和作品一样的态度——大胆、带点小狡黠。红色、火焰与火花是出发点，前提非常简单：要做就做到让人知道你来过。'), 3),
+ P('bay', 'BAY', 'brand_rrss', ['Figma', 'Adobe Illustrator', 'Adobe Photoshop', 'Adobe After Effects', '@and', 'Adobe Premier'], '2025', ['dir', 'art', 'mg', 'cm', 'gd'],
+   t('¿Cómo anunciar una fiesta en Ceuta? Muy sencillo, atracar la tienda de DEWE en colaboración con una influencer, la policía nacional y los medios de comunicación locales. Esta campaña digital convirtió un falso atraco que terminó desvelando lo que nadie esperaba, todo era una fiesta, en el tema de conversación de toda una ciudad.',
+     "How do you announce a party in Ceuta? Very simple: rob the DEWE store in collaboration with an influencer, the national police and the local media. This digital campaign turned a fake robbery that ended up revealing what nobody expected, it was all a party, into the talk of an entire city.",
+     "Comment annoncer une fête à Ceuta ? Très simple : braquer la boutique DEWE en collaboration avec une influenceuse, la police nationale et les médias locaux. Cette campagne digitale a transformé un faux braquage, qui a fini par révéler ce que personne n'attendait, tout était une fête, en sujet de conversation de toute une ville.",
+     '怎样在休达宣布一场派对？很简单：联合一位网红、国家警察和本地媒体，“抢劫”DEWE 的店铺。这场数字营销把一次假抢劫变成了全城的谈资，而最后揭晓的真相出乎所有人意料——这一切不过是一场派对。'), 4),
+ P('atay', 'ATAY', 'branding', ['Figma', 'Adobe Illustrator', '@and', 'Adobe Photoshop'], '2026', ['dir', 'art', 'gd'],
+   t('Atay nace de una pregunta ¿cómo llevar una tradición tan arraigada como el té moruno a un mercado como el español sin que pierda su esencia? Un proyecto de branding que exigió investigar y entender la cultura marroquí para traducir sus códigos, rituales y formas de entender el lujo en una identidad capaz de conectar dos mundos. Y todo esto, en un sobre, que aproveche.',
+     "Atay was born from a question: how do you bring a tradition as deeply rooted as Moroccan tea to a market like the Spanish one without losing its essence? A branding project that required researching and understanding Moroccan culture to translate its codes, rituals and ways of understanding luxury into an identity able to connect two worlds. And all of this, in a sachet. Enjoy.",
+     "Atay est né d'une question : comment amener une tradition aussi ancrée que le thé marocain sur un marché comme le marché espagnol sans qu'elle perde son essence ? Un projet de branding qui a exigé de rechercher et de comprendre la culture marocaine pour traduire ses codes, ses rituels et sa façon de concevoir le luxe en une identité capable de relier deux mondes. Et tout ça, dans un sachet. Bon appétit.",
+     'Atay 源于一个问题：如何把摩洛哥茶这样根深蒂固的传统带入西班牙市场而不失其本质？这个品牌项目需要研究并理解摩洛哥文化，把它的符号、仪式和对奢华的理解转化为一个能连接两个世界的品牌形象。而这一切，都装在一个小小的茶包里。请慢用。'), 5),
+ P('chulapo', 'CHULAPO', 'rrss_gd', ['Figma', 'Adobe Illustrator', 'Adobe Photoshop', 'Procreate', 'Capcut', '@and', 'Adobe After Effects'], '2026', ['dir', 'art', 'gd'],
+   t('Una colaboración con Striped 95 para dar vida a Chulapo, un drop que reinterpreta la esencia castiza desde una mirada contemporánea. Desarrollamos la campaña de RRSS de principio a fin, con vídeo hero y producción fotográfica para web. Una mezcla de identidad, cultura urbana y mucho Madrid.',
+     'A collaboration with Striped 95 to bring Chulapo to life, a drop that reinterprets the essence of traditional Madrid from a contemporary point of view. We developed the social media campaign from start to finish, with a hero video and photo production for the web. A mix of identity, urban culture and a lot of Madrid.',
+     "Une collaboration avec Striped 95 pour donner vie à Chulapo, un drop qui réinterprète l'essence du Madrid populaire d'un regard contemporain. Nous avons développé la campagne sur les réseaux sociaux de A à Z, avec une vidéo hero et une production photo pour le web. Un mélange d'identité, de culture urbaine et de beaucoup de Madrid.",
+     '与 Striped 95 合作，让 Chulapo 诞生：这是一次以当代视角重新诠释马德里市井精髓的限量发布。我们从头到尾打造了社交媒体活动，包括主视觉视频和网站摄影制作。身份、都市文化，再加上满满的马德里味道。'), 6),
+ P('voz-caballa', 'VOZ CABALLA', 'web', ['Figma', 'Adobe Illustrator', '@and', 'Visual Studio Code'], '2026', ['dir', 'art', 'cm', 'dev', 'gd'],
+   t('VOZ CABALLA es un archivo digital de testimonios de ciudadanos de Ceuta sobre las consecuencias de los acontecimientos del verano de 2026. Una web documental, seria y moderna, pensada sobre todo para móvil, donde detrás de cada cifra hay una historia.',
+     'VOZ CABALLA is a digital archive of testimonies from citizens of Ceuta about the consequences of the events of summer 2026. A documentary, serious and modern website, designed mainly for mobile, where behind every figure there is a story.',
+     "VOZ CABALLA est une archive numérique de témoignages de citoyens de Ceuta sur les conséquences des événements de l'été 2026. Un site documentaire, sérieux et moderne, pensé avant tout pour le mobile, où derrière chaque chiffre il y a une histoire.",
+     'VOZ CABALLA 是一个数字档案馆，收集休达市民对 2026 年夏季事件后果的证词。这是一个纪实、严肃而现代的网站，以移动端为先，每个数字背后都有一个故事。'), 7),
+ P('bravas', 'BRAVAS', 'branding', ['Figma', 'Adobe Photoshop', '@and', 'Adobe Illustrator'], '2025', ['dir', 'art', 'gd'],
+   t('Bravas, una marca de cervezas en lata pensada para una generación que no necesita demasiadas excusas para abrir una. Sin gluten, con un 5% de alcohol y una misión bastante importante, ponerle remedio al infierno de calor que se vive en Madrid en pleno julio. Un proyecto de branding con una personalidad fresca y descarada.',
+     "Bravas, a brand of canned beers made for a generation that doesn't need many excuses to open one. Gluten-free, 5% alcohol and a pretty important mission: remedy the hellish heat of Madrid in the middle of July. A branding project with a fresh, cheeky personality.",
+     "Bravas, une marque de bières en canette pensée pour une génération qui n'a pas besoin de beaucoup d'excuses pour en ouvrir une. Sans gluten, à 5 % d'alcool et avec une mission plutôt importante : soulager l'enfer de chaleur de Madrid en plein mois de juillet. Un projet de branding à la personnalité fraîche et culottée.",
+     'Bravas 是一个罐装啤酒品牌，为不需要太多借口就想开一罐的一代人而生。无麸质、5% 酒精度，还肩负一项相当重要的使命：解救七月马德里地狱般的酷热。这是一个个性鲜明、敢作敢为的品牌项目。'), 8),
+ P('fragua', 'FRAGUA', 'branding', ['Figma', 'Adobe Photoshop', '@and', 'Adobe Illustrator'], '2025', ['dir', 'art', 'gd'],
+   t('Fragua del Viento es un proyecto de branding de una marca de vinos que quería salirse un poco del guion. Lejos de etiquetas recargadas y ornamentos de siempre, la propuesta apuesta por una identidad minimalista, elegante y contemporánea. Porque una botella también puede tener mucho que decir sin necesidad de abrir la boca, solo descórchala.',
+     "Fragua del Viento is a branding project for a wine brand that wanted to go a little off-script. Far from overloaded labels and the usual ornaments, the proposal bets on a minimalist, elegant and contemporary identity. Because a bottle can also have a lot to say without opening its mouth, just uncork it.",
+     "Fragua del Viento est un projet de branding pour une marque de vins qui voulait sortir un peu du cadre. Loin des étiquettes surchargées et des ornements habituels, la proposition mise sur une identité minimaliste, élégante et contemporaine. Parce qu'une bouteille peut aussi avoir beaucoup à dire sans ouvrir la bouche, il suffit de la déboucher.",
+     'Fragua del Viento 是一个葡萄酒品牌的品牌项目，它想稍微跳出常规。摒弃繁复的酒标和惯常的装饰，我们选择了极简、优雅而当代的品牌形象。因为一瓶酒不用开口也有很多话要说，只需开瓶即可。'), 9),
+]
+
+for _p in PROJECTS:
+    _p['name'] = _p['name'].capitalize()   # solo la inicial en mayúscula

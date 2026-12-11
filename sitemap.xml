@@ -1,9 +1,15 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url>
-    <loc>https://mrizquierdo.com/</loc>
-    <lastmod>2026-10-13</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>1.0</priority>
-  </url>
+<url><loc>https://mrizquierdo.com/</loc><changefreq>monthly</changefreq><priority>1.0</priority></url>
+<url><loc>https://mrizquierdo.com/sobre-mi.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+<url><loc>https://mrizquierdo.com/contacto.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+<url><loc>https://mrizquierdo.com/proyectos/maruja.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+<url><loc>https://mrizquierdo.com/proyectos/borras.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+<url><loc>https://mrizquierdo.com/proyectos/pica2.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+<url><loc>https://mrizquierdo.com/proyectos/bay.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+<url><loc>https://mrizquierdo.com/proyectos/atay.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+<url><loc>https://mrizquierdo.com/proyectos/chulapo.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+<url><loc>https://mrizquierdo.com/proyectos/voz-caballa.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+<url><loc>https://mrizquierdo.com/proyectos/bravas.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+<url><loc>https://mrizquierdo.com/proyectos/fragua.html</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
 </urlset>
