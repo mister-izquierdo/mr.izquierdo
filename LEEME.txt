@@ -35,3 +35,8 @@ PORTADAS ANIMADAS
 IMÁGENES (calidad)
 - Las imágenes de los carruseles y las portadas verticales se amplían x2 (FSRCNN) y se guardan en WebP calidad 93; las portadas horizontales van a resolución original (2927 px). Los vídeos de Chulapo van a 1440 px máx. (H.264 crf 27); los de Bay y Borrás son los originales sin recomprimir.
 - Si pasas imágenes con más resolución, la calidad en pantallas retina mejora directamente.
+
+IMÁGENES (versión final)
+- Las imágenes originales (15.000+ px) se reducen a 2400 px de alto y se guardan en WebP calidad 90: nitidez total en pantallas retina y entre 60 KB y 1,5 MB por imagen.
+- Falta BRAVAS/2.png (449 MB): para añadirla, expórtala más ligera (p. ej. 8000 px de alto) y pásamela; ya hay hueco en js/slides.js.
+- Favicon: "Mr." (assets/favicon.svg, favicon.ico, apple-touch-icon.png).

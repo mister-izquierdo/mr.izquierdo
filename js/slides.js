@@ -9,11 +9,11 @@ window.SLIDES = {
   'borras': ['1.webp', '2.mp4', '3.webp', '4.webp', '5.webp', '6.webp'],
   'pica2': [],
   'bay': ['1.webp', '2.mp4', '3.webp', '4.mp4', '5.webp', '6.webp', '7.webp'],
-  'atay': [],
+  'atay': ['1.webp', '2.webp', '3.webp', '4.webp'],
   'chulapo': ['1.webp', '2.mp4', '3.mp4', '4.mp4', '5.mp4', '6.webp'],
   'voz-caballa': [{ iframe: 'https://vozcaballa.com/' }],   /* vista interactiva de la web (sin imágenes) */
-  'bravas': [],
-  'fragua': []
+  'bravas': ['1.webp', '3.webp', '4.webp', '5.webp'],  /* falta la 2 (pesa 449 MB y no se pudo leer) */
+  'fragua': ['1.webp', '2.webp', '3.webp', '4.webp', '5.webp']
 };
 
 /* PORTADAS ANIMADAS de la home: vídeo .webm con transparencia en lugar de la imagen.
