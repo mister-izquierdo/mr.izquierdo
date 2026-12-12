@@ -16,6 +16,7 @@ UI = {
  'me': t('Yo', 'Me', 'Moi', '我'),
  'snd': t('Música', 'Music', 'Musique', '音乐'),
  'click': t('Click aquí', 'Click here', 'Clique ici', '点击这里'),
+ 'more': t('Más proyectos?', 'More projects?', 'Plus de projets ?', '更多项目？'),
  'p_name': t('Proyecto', 'Project', 'Projet', '项目'),
  'p_cat': t('Categoría', 'Category', 'Catégorie', '类别'),
  'p_prog': t('Programas', 'Software', 'Logiciels', '软件'),

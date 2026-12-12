@@ -31,3 +31,7 @@ PORTADAS ANIMADAS
 - Ningún proyecto usa ahora portada animada (todas son imagen estática). Se activa en js/slides.js → COVERS.
 - Para animar otro proyecto (p. ej. CHULAPO): exporta el vídeo en WebM VP9 con canal alfa (o súbelo a un conversor), guárdalo como
   assets/proyectos/chulapo/rectangulo-horizontal.webm y rectangulo-vertical.webm y añade la línea en COVERS. Mantén la proporción del rectángulo.
+
+IMÁGENES (calidad)
+- Las imágenes de los carruseles y las portadas verticales se amplían x2 (FSRCNN) y se guardan en WebP calidad 93; las portadas horizontales van a resolución original (2927 px). Los vídeos de Chulapo van a 1440 px máx. (H.264 crf 27); los de Bay y Borrás son los originales sin recomprimir.
+- Si pasas imágenes con más resolución, la calidad en pantallas retina mejora directamente.

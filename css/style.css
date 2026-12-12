@@ -203,3 +203,6 @@ body[data-page=about] .topbg{left:50vw;opacity:1}
 .t-r{letter-spacing:-.065em}
 @media (max-width:760px){.t-r{letter-spacing:-.075em}}
 html[lang=zh] .t-r{letter-spacing:0}
+
+.ghost.fx{position:fixed;z-index:300}
+.t-l{transition:opacity .15s}.t-l.hl{opacity:.5}

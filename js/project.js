@@ -94,4 +94,30 @@
     if (e.key === 'ArrowLeft') { var a = doc.querySelector('.arrows a[rel=prev]'); a && a.click(); }
     if (e.key === 'ArrowRight') { var b = doc.querySelector('.arrows a[rel=next]'); b && b.click(); }
   });
+
+  /* ---- "¿Más proyectos?": cursor fantasma que hace click en "Mr." (vuelve a la home) ---- */
+  var gm = doc.getElementById('ghostm'), mr = doc.querySelector('.t-l');
+  if (gm && mr && !reduce) {
+    var gT = 4.4, gc = 0, gLast = performance.now(), gIn = performance.now() - 1200, gRaf = 0, gPress = false, gO = -1;
+    var inp = function () { gIn = performance.now(); };
+    ['pointermove', 'pointerdown', 'wheel', 'touchstart', 'keydown'].forEach(function (ev) { __on(window, ev, inp, { passive: true }); });
+    var ez = function (t) { return t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; };
+    var gTick = function (now) {
+      var dt = Math.min(.05, (now - gLast) / 1000); gLast = now;
+      var idle = now - gIn > 2200 && scrollY < innerHeight * .5;
+      if (idle) gc = (gc + dt) % gT; else gc = 0;
+      var r = mr.getBoundingClientRect(), tx = r.left + r.width * .42, ty = r.top + r.height * .5;
+      var sx = innerWidth * (innerWidth < 760 ? .62 : .46), sy = innerHeight * .62, x, y, o;
+      if (gc < 1.5) { var e = ez(gc / 1.5); x = sx + (tx - sx) * e; y = sy + (ty - sy) * e; }
+      else { x = tx; y = ty; }
+      o = !idle ? 0 : gc < .3 ? gc / .3 : gc > 2.55 ? Math.max(0, (2.8 - gc) / .25) : gc > 2.8 ? 0 : 1;
+      var pr = gc > 1.62 && gc < 1.9;
+      if (o !== gO) { gm.style.opacity = o.toFixed(3); gO = o; }
+      gm.style.transform = 'translate3d(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px,0)';
+      if (pr !== gPress) { gm.classList.toggle('press', pr); mr.classList.toggle('hl', pr); gPress = pr; }
+      gRaf = requestAnimationFrame(gTick);
+    };
+    gRaf = requestAnimationFrame(gTick);
+    __cleanup(function () { cancelAnimationFrame(gRaf); mr.classList.remove('hl'); });
+  }
 })();

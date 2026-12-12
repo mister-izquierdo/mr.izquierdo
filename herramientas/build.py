@@ -159,6 +159,7 @@ for i, p in enumerate(PROJECTS):
 <section class="screen1" id="s1"><div class="car" id="car"><div class="track" id="track"></div></div>
 <div class="mbar"><span class="mn">{E(p['name'])}</span><span data-f="year">{p['year']}</span><a href="#info" id="infobtn2"><span data-i="info">{ui('info')}</span>↓</a></div>
 <div class="arrows"><a href="{prev}.html" rel="prev" data-i-aria="prev" aria-label="Anterior" data-cur="click2"><svg viewBox="0 0 32 24"><path d="M30 12H3M12 2.5 2.5 12 12 21.5" fill="none" stroke="currentColor" stroke-width="2"/></svg></a><a href="{nxt}.html" rel="next" data-i-aria="next" aria-label="Siguiente"><svg viewBox="0 0 32 24"><path d="M2 12h27M20 2.5 29.5 12 20 21.5" fill="none" stroke="currentColor" stroke-width="2"/></svg></a></div></section>
+<div class="ghost fx" id="ghostm" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26"><path d="M3 2.5v17l4.6-4.3 3.2 7.2 2.8-1.2-3.1-7h6.3z"/></svg><span data-i="more">{ui('more')}</span></div>
 <section class="info" id="info"><div class="mhead"><h2 class="mt">{E(p['name'])}</h2>{meta().replace('data-f="year"','data-f="year"')}</div><p class="desc" data-f="desc">{E(dd)}</p></section>
 </main>
 {FOOT}<script src="../js/slides.js" data-pg="slides"></script>

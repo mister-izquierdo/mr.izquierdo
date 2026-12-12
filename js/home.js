@@ -100,24 +100,25 @@
   }
 
   /* ---- entrada del usuario ---- */
-  var wheelT;
+  /* sentido de la navegación manual: 1 = normal, -1 = invertido (cambia solo este número) */
+  var DIR = -1, WDIR = 1, wheelT; /* WDIR: rueda y teclas (abajo/derecha = las tarjetas bajan/van a la derecha); DIR: arrastre táctil (sigue al dedo) */
   __on(window, 'wheel', function (e) {
     e.preventDefault(); lastInput = performance.now();
     var dy = e.deltaMode === 1 ? e.deltaY * 30 : e.deltaY;
-    target += Math.max(-120, Math.min(120, dy)) * .0021;
+    target += WDIR * Math.max(-120, Math.min(120, dy)) * .0021;
     clearTimeout(wheelT); wheelT = setTimeout(function () { target = Math.round(target); lastInput = performance.now(); }, 140);
   }, { passive: false });
   var ty0 = 0, tt0 = 0, tdy = 0, moved = false;
   __on(window, 'touchstart', function (e) { var t = e.touches[0]; ty0 = t.clientY; tt0 = target; dragging = true; moved = false; lastInput = performance.now(); }, { passive: true });
   __on(window, 'touchmove', function (e) {
     var dy = e.touches[0].clientY - ty0; if (Math.abs(dy) > 6) moved = true;
-    target = tt0 - dy / (VH * .22); lastInput = performance.now(); e.preventDefault();
+    target = tt0 - DIR * dy / (VH * .22); lastInput = performance.now(); e.preventDefault();
   }, { passive: false });
   __on(window, 'touchend', function () { dragging = false; target = Math.round(target); lastInput = performance.now(); }, { passive: true });
   stack.addEventListener('click', function (e) { if (moved) { e.preventDefault(); moved = false; } });
   __on(window, 'keydown', function (e) {
-    if (e.key === 'ArrowDown' || e.key === 'ArrowRight' || e.key === 'PageDown') { bump(1); lastInput = performance.now(); }
-    if (e.key === 'ArrowUp' || e.key === 'ArrowLeft' || e.key === 'PageUp') { bump(-1); lastInput = performance.now(); }
+    if (e.key === 'ArrowDown' || e.key === 'ArrowRight' || e.key === 'PageDown') { bump(WDIR); lastInput = performance.now(); }
+    if (e.key === 'ArrowUp' || e.key === 'ArrowLeft' || e.key === 'PageUp') { bump(-WDIR); lastInput = performance.now(); }
   });
   __on(window, 'mousemove', function () { realMouse = true; }, { once: true, passive: true });
   __on(mq, 'change', size);
