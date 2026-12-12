@@ -9,7 +9,7 @@
   function mk() { var a = new Audio(SRC); a.preload = 'auto'; a.volume = 0; return a; }
   function loop(now) {
     var dt = Math.min(.1, (now - last) / 1000 || .016); last = now;
-    master += (target - master) * (1 - Math.exp(-dt / .6));
+    master += (target - master) * (1 - Math.exp(-dt / (target ? .35 : .09)));   /* silenciar casi inmediato (~.3 s); activar con subida suave */
     var c = els[cur], o = els[1 - cur];
     if (c.duration && isFinite(c.duration)) {
       var left = c.duration - c.currentTime;

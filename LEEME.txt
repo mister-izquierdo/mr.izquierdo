@@ -38,5 +38,5 @@ IMÁGENES (calidad)
 
 IMÁGENES (versión final)
 - Las imágenes originales (15.000+ px) se reducen a 2400 px de alto y se guardan en WebP calidad 90: nitidez total en pantallas retina y entre 60 KB y 1,5 MB por imagen.
-- Falta BRAVAS/2.png (449 MB): para añadirla, expórtala más ligera (p. ej. 8000 px de alto) y pásamela; ya hay hueco en js/slides.js.
+- PICA2: 1.mp4 recortado a cuadrado (como el 4.mp4); 5.mp4 es el mix intercalado de los vídeos 5 y 6 originales (tramos de 2,5 s); 6.mp4 es el 7 original.
 - Favicon: "Mr." (assets/favicon.svg, favicon.ico, apple-touch-icon.png).

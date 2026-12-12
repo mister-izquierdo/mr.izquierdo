@@ -7,12 +7,12 @@
 window.SLIDES = {
   'maruja': ['1.webp', '2.webp', '3.webp', '4.webp', '5.webp'],
   'borras': ['1.webp', '2.mp4', '3.webp', '4.webp', '5.webp', '6.webp'],
-  'pica2': [],
+  'pica2': ['1.mp4', '2.mp4', '3.mp4', '4.mp4', '5.mp4', '6.mp4'],
   'bay': ['1.webp', '2.mp4', '3.webp', '4.mp4', '5.webp', '6.webp', '7.webp'],
   'atay': ['1.webp', '2.webp', '3.webp', '4.webp'],
   'chulapo': ['1.webp', '2.mp4', '3.mp4', '4.mp4', '5.mp4', '6.webp'],
   'voz-caballa': [{ iframe: 'https://vozcaballa.com/' }],   /* vista interactiva de la web (sin imágenes) */
-  'bravas': ['1.webp', '3.webp', '4.webp', '5.webp'],  /* falta la 2 (pesa 449 MB y no se pudo leer) */
+  'bravas': ['1.webp', '2.webp', '3.webp', '4.webp', '5.webp'],
   'fragua': ['1.webp', '2.webp', '3.webp', '4.webp', '5.webp']
 };
 
