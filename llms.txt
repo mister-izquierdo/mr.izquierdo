@@ -1,13 +1,20 @@
 # Mr. Izquierdo (Alex Izquierdo)
-> Director creativo independiente, diseñador gráfico, editor de vídeo e IA manager. Madrid, España. Disponible para el mundo entero.
-> Independent creative director, graphic designer and video editor based in Madrid, Spain. Available worldwide.
+> Imagen y comunicación para negocios en Madrid. Director creativo independiente, diseñador gráfico, editor de vídeo e IA manager. Disponible para el mundo entero.
+> Image and communication for businesses in Madrid. Independent creative director, graphic designer and video editor. Available worldwide.
 
-Construye marcas sin competir por precio: branding, rebranding, campañas de comunicación y redes sociales, diseño web.
+Construye marcas sin competir por precio: branding, rebranding, campañas de comunicación, redes sociales y diseño web.
 
 ## Páginas
-- [Inicio / Portfolio](https://mrizquierdo.com/): pila de proyectos
-- [Sobre mí](https://mrizquierdo.com/sobre-mi.html)
+- [Inicio](https://mrizquierdo.com/): qué hago y para quién
+- [Proyectos](https://mrizquierdo.com/portfolio.html): pila de proyectos
+- [Sobre mí y servicios](https://mrizquierdo.com/sobre-mi.html#servicios): redes sociales, web, branding y campañas
 - [Contacto](https://mrizquierdo.com/contacto.html): info.mr.izquierdo@gmail.com · +34 648 74 97 85 · https://www.instagram.com/mr_izquierdo/
+
+## Servicios
+- RRSS: Que tu marca se vea y se note cada semana. Estrategia, línea visual y contenido con criterio, no publicar por publicar. Ejemplo: https://mrizquierdo.com/proyectos/chulapo.html
+- Web: Una web clara, rápida y pensada para móvil que explica qué haces en cinco segundos. Ejemplo: https://mrizquierdo.com/proyectos/voz-caballa.html
+- Branding: Identidad visual para que tu marca se reconozca y se elija sin competir por precio. Ejemplo: https://mrizquierdo.com/proyectos/borras.html
+- Campañas: Una idea potente y su ejecución completa para que una ciudad hable de ti. Ejemplo: https://mrizquierdo.com/proyectos/bay.html
 
 ## Proyectos
 - [Maruja](https://mrizquierdo.com/proyectos/maruja.html) (2026, Re-branding): Rebranding para Chocolates Maruja. Una revisión de su identidad visual para construir un lenguaje propio, capaz de conectar su legado con una nueva forma de presentarse al mundo. Tradición sí, pero sin quedarse anclado en el pasado, porque hasta las mascotas de marca se vuelven mayores.
@@ -21,4 +28,4 @@ Construye marcas sin competir por precio: branding, rebranding, campañas de com
 - [Fragua](https://mrizquierdo.com/proyectos/fragua.html) (2025, Branding): Fragua del Viento es un proyecto de branding de una marca de vinos que quería salirse un poco del guion. Lejos de etiquetas recargadas y ornamentos de siempre, la propuesta apuesta por una identidad minimalista, elegante y contemporánea. Porque una botella también puede tener mucho que decir sin necesidad de abrir la boca, solo descórchala.
 
 ## Idiomas
-La web se muestra automáticamente en español, inglés, francés o chino según el dispositivo.
+Español (https://mrizquierdo.com/), inglés (https://mrizquierdo.com/en/), francés (https://mrizquierdo.com/fr/) y chino (https://mrizquierdo.com/zh/).

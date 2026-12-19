@@ -14,9 +14,11 @@
   var COV = window.COVERS || {}, UA = navigator.userAgent, safari = /^((?!chrome|android|crios|fxios).)*safari/i.test(UA) || /iPad|iPhone|iPod/.test(UA);
 
   /* portadas: rectangulo-horizontal / rectangulo-vertical (.webp .jpg .png, o vídeo con transparencia si está en COVERS) */
-  var EXT = ['webp', 'jpg', 'png'];
+  var EXT = ['webp', 'jpg', 'png'], late = false;
+  var lateT = setTimeout(function () { late = true; cards.forEach(function (c) { loadCover(c); }); }, 1600); __cleanup(function () { clearTimeout(lateT); });
   function loadCover(card) {
-    var kind = mobile ? 'vertical' : 'horizontal', s = card.dataset.s, base = 'assets/proyectos/' + s + '/rectangulo-' + kind;
+    var kind = mobile ? 'vertical' : 'horizontal', s = card.dataset.s, base = '/assets/proyectos/' + s + '/rectangulo-' + kind;
+    if (!late && cards.indexOf(card) > 5) return; /* las 3 últimas portadas se piden algo después */
     if (card.dataset.kind === kind) return; card.dataset.kind = kind; card.classList.remove('has');
     var old = card.querySelector('img,video'), el, vid = COV[s] && COV[s][kind];
     if (vid && !safari) {
@@ -24,7 +26,7 @@
       el.addEventListener('loadeddata', function () { card.classList.add('has'); }); el.src = base.replace(/rectangulo-.*/, '') + vid;
       old.replaceWith(el); var pr = el.play(); pr && pr.catch && pr.catch(function () {}); return;
     }
-    el = doc.createElement('img'); el.alt = ''; el.decoding = 'async'; el.draggable = false; var n = 0;
+    el = doc.createElement('img'); el.alt = old.alt || ''; el.decoding = 'async'; el.draggable = false; var n = 0;
     el.onerror = function () { n++; if (n < EXT.length) el.src = base + '.' + EXT[n]; else { el.removeAttribute('src'); el.onerror = null; } };
     el.onload = function () { card.classList.add('has'); };
     old.replaceWith(el); el.src = base + '.' + EXT[0];

@@ -50,7 +50,7 @@
   var bm = [], dead = false, dpr = Math.min(2, devicePixelRatio || 1), CW = 0, CH = 0, layout = null, rot = 0, vis = false, raf = 0, last = 0;
   names.forEach(function (n, i) {
     var im = new Image(); im.onload = function () { if (++loaded === names.length) init(); }; im.onerror = function () { if (++loaded === names.length) init(); };
-    im.src = 'assets/logos/' + n + '.svg'; imgs[i] = im;
+    im.src = '/assets/logos/' + n + '.svg'; imgs[i] = im;
   });
   __cleanup(function () { dead = true; vis = false; cancelAnimationFrame(raf); });
   function init() {

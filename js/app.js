@@ -16,12 +16,18 @@
   function runCleanups() { var c = cleanups; cleanups = []; c.forEach(function (f) { try { f(); } catch (e) {} }); }
 
   /* ---------- idioma ---------- */
-  function detect() {
-    var s = safeGet('lang'); if (LANGS.indexOf(s) > -1) return s;
+  /* cada idioma tiene su propia URL: / (es), /en/, /fr/, /zh/ (así Google indexa los cuatro) */
+  function urlLang(u) { var m = new URL(u, location.href).pathname.match(/^\/(en|fr|zh)(?=\/|$)/); return m ? m[1] : null; }
+  function langUrl(l, u) {
+    var x = new URL(u || location.href, location.href), p = x.pathname.replace(/^\/(en|fr|zh)(?=\/|$)/, ''); if (p.charAt(0) !== '/') p = '/' + p;
+    return (l === 'es' ? '' : '/' + l) + p + x.search + x.hash;
+  }
+  function devLang() {
     var l = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || 'en'];
     for (var i = 0; i < l.length; i++) { var p = String(l[i]).slice(0, 2).toLowerCase(); if (LANGS.indexOf(p) > -1) return p; }
     return 'en';
   }
+  var isBot = !!navigator.webdriver || /bot|crawl|spider|slurp|lighthouse|pagespeed|headless|facebookexternalhit|preview/i.test(navigator.userAgent);
   window.T = function (k) { var u = D.UI[k]; return u ? u[lang] : k; };
   window.LANG = function () { return lang; };
   function mark(s) { return s.replace(/\[\[(.*?)\]\]/g, '<mark class="sm">$1</mark>'); }
@@ -44,22 +50,29 @@
       doc.title = P.name + ' | ' + P.cat[lang] + ' | Mr. Izquierdo';
       setMeta(P.desc[lang].slice(0, 158));
     } else {
-      var tk = { home: 'home', about: 'about', contact: 'contact' }[page];
+      var tk = { land: 'home', home: 'port', about: 'about', contact: 'contact' }[page];
       if (tk) { doc.title = T('m_' + tk); setMeta(T('d_' + tk)); }
     }
     $$('.langs button[data-l]').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.l === lang); });
     window.dispatchEvent(new Event('langchange'));
   }
   function buildLangs() {
-    var box = $('#langs'); if (!box) return;
+    var box = $('#langs'); if (!box) return; $$('button[data-l]', box).forEach(function (x) { x.remove(); });
     var show = ['es', 'en']; if (lang === 'fr' || lang === 'zh') show.push(lang);
     show.forEach(function (l) {
       var b = doc.createElement('button'); b.type = 'button'; b.dataset.l = l; b.textContent = { es: 'ES', en: 'EN', fr: 'FR', zh: '中文' }[l];
-      b.addEventListener('click', function () { lang = l; safeSet('lang', l); applyLang(); });
-      box.appendChild(b);
+      b.setAttribute('aria-pressed', l === lang);
+      b.addEventListener('click', function () { safeSet('lang', l); if (l !== lang) nav(new URL(langUrl(l), location.href).href); });
+      box.insertBefore(b, $('.snd', box));
     });
   }
-  lang = detect(); buildLangs();
+  /* la raíz (/) es siempre español; quien entra por primera vez desde un dispositivo en otro idioma (o ya eligió otro) pasa a su versión */
+  var PL = urlLang(location.href);
+  if (!PL) {
+    var want = safeGet('lang'); if (LANGS.indexOf(want) < 0) want = isBot ? 'es' : devLang();
+    if (want !== 'es') { location.replace(langUrl(want)); return; }
+  }
+  lang = PL || 'es'; buildLangs();
 
   /* ---------- dock con indicador orgánico ---------- */
   var dock = $('#dock'), ind = $('#ind'), dockIdx = null;
@@ -122,7 +135,7 @@
     c.innerHTML = '<svg viewBox="0 0 24 24" width="26" height="26"><path d="M3 2.5v17l4.6-4.3 3.2 7.2 2.8-1.2-3.1-7h6.3z"/></svg><span class="cl"></span>';
     body.appendChild(c); html.classList.add('has-cur');
     var arrow = c.firstChild, lab = c.lastChild, mx = -99, my = -99, lx = -99, ly = -99, shown = false, running = false, cur = 'you';
-    var setLab = function () { if (cur.indexOf('txt:') === 0) { lab.textContent = cur.slice(4); return; } lab.textContent = T(cur === 'click' ? 'click' : cur === 'me' ? 'me' : cur === 'proj' ? 'dock_home2' : cur === 'about' ? 'dock_about' : cur === 'contact' ? 'dock_contact' : 'you'); };
+    var setLab = function () { if (cur.indexOf('txt:') === 0) { lab.textContent = cur.slice(4); return; } lab.textContent = T(cur === 'click' ? 'click' : cur === 'me' ? 'me' : cur === 'land' ? 'dock_home' : cur === 'proj' ? 'dock_home2' : cur === 'about' ? 'dock_about' : cur === 'contact' ? 'dock_contact' : 'you'); };
     window.addEventListener('langchange', setLab); setLab();
     var loop = function () {
       lx += (mx - lx) * .2; ly += (my - ly) * .2;
@@ -140,7 +153,7 @@
       html.classList.toggle('native', !!ifr); c.classList.toggle('on', shown && !ifr);
       var k = t.closest && t.closest('[data-cur]'), n = 'you';
       if (k && k.dataset.curText) n = 'txt:' + k.dataset.curText;
-      else if (k) { var v = k.dataset.cur; n = v === 'me' || v === 'proj' || v === 'about' || v === 'contact' ? v : 'click'; }
+      else if (k) { var v = k.dataset.cur; n = v === 'me' || v === 'land' || v === 'proj' || v === 'about' || v === 'contact' ? v : 'click'; }
       if (n !== cur) { cur = n; setLab(); }
     });
     doc.addEventListener('mouseleave', function () { c.classList.remove('on'); });
@@ -163,6 +176,28 @@
     if (!internal(a) || (dock && dock.contains(a))) return;
     e.preventDefault(); nav(a.href);
   });
+  /* ancla (p. ej. sobre-mi.html#servicios): baja a la sección cuando la página nueva ya está montada */
+  /* la cabecera dice "Servicios" al llegar a esa sección y vuelve a "Portfolio" en cuanto se hace scroll */
+  function headLabel(key) {
+    var c = $('.t-c'); if (!c) return;
+    var set = function (k) { c.dataset.i = k; c.textContent = T(k); };
+    set(key);
+    var armed = false, y0 = 0, done = false;
+    var back = function () { if (done) return; done = true; set('portfolio'); off(); };
+    var evs = ['wheel', 'touchmove', 'keydown'];
+    var onS = function () { if (armed && Math.abs(scrollY - y0) > 4) back(); };
+    var off = function () { evs.forEach(function (e) { removeEventListener(e, back); }); removeEventListener('scroll', onS); clearTimeout(t); };
+    evs.forEach(function (e) { addEventListener(e, back, { passive: true }); });
+    addEventListener('scroll', onS, { passive: true });
+    var t = setTimeout(function () { armed = true; y0 = scrollY; }, 900);
+    cleanups.push(function () { if (!done) { done = true; set('portfolio'); off(); } });
+  }
+  function toHash(url) {
+    var h = new URL(url, location.href).hash; if (!h || h.length < 2) return;
+    var el0 = doc.getElementById(decodeURIComponent(h.slice(1))); if (el0 && el0.dataset.hl) headLabel(el0.dataset.hl);
+    var go = function () { var el = doc.getElementById(decodeURIComponent(h.slice(1))); if (el) el.scrollIntoView({ block: 'start' }); };
+    requestAnimationFrame(function () { go(); (doc.fonts && doc.fonts.ready ? doc.fonts.ready : Promise.resolve()).then(go); setTimeout(go, 350); });
+  }
   function nav(url, noPush) {
     if (navBusy) return; navBusy = true;
     fetch(url, { credentials: 'same-origin' }).then(function (r) { if (!r.ok && r.status !== 404) throw 0; return r.text(); }).then(function (txt) {
@@ -171,6 +206,7 @@
       var swap = function () {
         runCleanups();
         if (!noPush) history.pushState(null, '', url);
+        lang = urlLang(url) || 'es'; buildLangs();
         $$('main,aside.side,footer.foot,.pop,script[data-pg]').forEach(function (n) { n.remove(); });
         var after = dock || $('#langs'), frag = [];
         [].slice.call(nd.body.children).forEach(function (n) {
@@ -184,7 +220,7 @@
         $$('a', dock).forEach(function (a, i) { a.setAttribute('href', nd.querySelectorAll('#dock a')[i].getAttribute('href')); });
         ['link[rel=canonical]', 'meta[property="og:url"]', 'meta[property="og:image"]'].forEach(function (s) { var o = $(s), n = nd.querySelector(s); if (o && n) o.setAttribute(o.tagName === 'LINK' ? 'href' : 'content', n.getAttribute(o.tagName === 'LINK' ? 'href' : 'content')); });
         doc.title = nd.title; var d0 = nd.querySelector('meta[name=description]'); if (d0) setMeta(d0.content);
-        scrollTo(0, 0); initPage(nd);
+        scrollTo(0, 0); initPage(nd); toHash(url);
         var base = new URL(url, location.href);
         [].slice.call(nd.querySelectorAll('script[data-pg]')).forEach(function (s) {
           var n = doc.createElement('script'); n.async = false; n.dataset.pg = s.dataset.pg; n.src = new URL(s.getAttribute('src'), base).href; body.appendChild(n);
@@ -198,9 +234,10 @@
 
   function initPage() {
     page = body.dataset.page; slug = body.dataset.slug;
-    var di = page === 'about' ? 1 : page === 'contact' ? 2 : 0; setDock(di, true);
+    var di = page === 'about' ? 2 : page === 'contact' ? 3 : (page === 'home' || page === 'project') ? 1 : 0; setDock(di, true);
     initChrome(); applyLang();
   }
   doc.addEventListener('mouseover', function () {}, { passive: true });
-  initPage();
+  window.__nav = function (u) { nav(new URL(u, location.href).href); };
+  initPage(); toHash(location.href);
 })();

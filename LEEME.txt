@@ -22,8 +22,13 @@ TEXTOS
 IDIOMA
 - Se detecta solo (zh / en / fr / es; si el dispositivo está en otro idioma → inglés). El botón ES / EN lo cambia y se recuerda.
 
+PORTADA Y SERVICIOS (v23, según los bocetos)
+- index.html = portada negra (¿Qué hago? / ¿Para quién? / Desliza). "Servicios" lleva a sobre-mi.html#servicios; "Proyectos" y "Desliza" llevan a portfolio.html.
+- portfolio.html = pila de proyectos (antes era index.html). Dock de 4 iconos: casa (portada), ojos (proyectos), mano (sobre mí), teléfono (contacto).
+- Servicios (RRSS, Web, Branding, Campañas): textos en herramientas/data.py (claves s_*), con su proyecto de ejemplo en SERVICES (chulapo, voz-caballa, borras, bay). Tras editar: python herramientas/build.py
+
 ESTRUCTURA
-index.html (home) · sobre-mi.html · contacto.html · proyectos/<proyecto>.html · 404.html
+index.html (portada) · portfolio.html (pila de proyectos) · sobre-mi.html · contacto.html · proyectos/<proyecto>.html · 404.html
 css/style.css · js/app.js (idioma, cursor, dock) · js/home.js · js/project.js · js/about.js · js/contact.js · js/data.js (generado) · js/slides.js
 assets/: sobre.mp4 (vídeo Sobre mí), tel.webm / tel.webp (teléfono transparente), logos, iconos, og-image.jpg
 
@@ -40,3 +45,13 @@ IMÁGENES (versión final)
 - Las imágenes originales (15.000+ px) se reducen a 2400 px de alto y se guardan en WebP calidad 90: nitidez total en pantallas retina y entre 60 KB y 1,5 MB por imagen.
 - PICA2: 1.mp4 recortado a cuadrado (como el 4.mp4); 5.mp4 es el mix intercalado de los vídeos 5 y 6 originales (tramos de 2,5 s); 6.mp4 es el 7 original.
 - Favicon: "Mr." (assets/favicon.svg, favicon.ico, apple-touch-icon.png).
+
+
+=== v24 · SEO MULTIIDIOMA Y VELOCIDAD ===
+- Hay una copia estática por idioma: / (es), /en/, /fr/, /zh/ (con hreflang, canonical y sitemap con alternates).
+- Las rutas son absolutas (/css/..., /assets/...): para verla en local usa Live Server abriendo la carpeta raíz (no doble clic al archivo).
+- Tras cambiar textos o proyectos:  python herramientas/medios.py   (solo si cambias imágenes/vídeos)
+                                    python herramientas/build.py    (regenera todo el HTML, sitemap, llms.txt)
+- Publicar:  git add -A  /  git commit -m "v24"  /  git push
+- Search Console: añade la propiedad de dominio mrizquierdo.com, verifica con el TXT en Porkbun y envía https://mrizquierdo.com/sitemap.xml
+- La música empieza ~1,5 s después de cargar la página (o en el primer gesto) para no competir con el contenido.

@@ -8,5 +8,5 @@
   __on(doc, 'keydown', function (e) { if (e.key === 'Escape' && !pop.hidden) close(); });
   /* Safari no reproduce WebM con transparencia: usamos WebP animado */
   var ua = navigator.userAgent, safari = /^((?!chrome|android|crios|fxios).)*safari/i.test(ua) || /iPad|iPhone|iPod/.test(ua);
-  if (safari) { var v = doc.getElementById('telv'), i = new Image(); i.src = 'assets/tel.webp'; i.alt = ''; v.replaceWith(i); }
+  if (safari) { var v = doc.getElementById('telv'), i = new Image(); i.src = '/assets/tel.webp'; i.alt = ''; v.replaceWith(i); }
 })();

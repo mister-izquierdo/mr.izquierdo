@@ -162,3 +162,71 @@ PROJECTS = [
 
 for _p in PROJECTS:
     _p['name'] = _p['name'].capitalize()   # solo la inicial en mayúscula
+
+
+# ================= PORTADA + SERVICIOS (v23) =================
+UI.update({
+ 'm_port': t('Proyectos | Mr. Izquierdo', 'Projects | Mr. Izquierdo', 'Projets | Mr. Izquierdo', '项目 | Mr. Izquierdo'),
+ 'd_port': t('Proyectos de Mr. Izquierdo: Maruja, Borrás, PICA2, BAY, Atay, Chulapo, Voz Caballa, Bravas y Fragua. Branding, rebranding, campañas y diseño web.',
+             'Projects by Mr. Izquierdo: Maruja, Borrás, PICA2, BAY, Atay, Chulapo, Voz Caballa, Bravas and Fragua. Branding, rebranding, campaigns and web design.',
+             'Projets de Mr. Izquierdo : Maruja, Borrás, PICA2, BAY, Atay, Chulapo, Voz Caballa, Bravas et Fragua. Branding, rebranding, campagnes et design web.',
+             'Mr. Izquierdo 的项目：Maruja、Borrás、PICA2、BAY、Atay、Chulapo、Voz Caballa、Bravas 和 Fragua。品牌设计、品牌重塑、传播活动与网页设计。'),
+ 'l_btn1': t('Servicios', 'Services', 'Services', '服务'),
+ 'l_q1': t('¿Qué hago?', 'What do I do?', 'Que fais-je ?', '我做什么？'),
+ 'l_a1': t('Imagen y comunicación', 'Image and communication', 'Image et communication', '形象与传播'),
+ 'l_q2': t('¿Para quién?', 'Who for?', 'Pour qui ?', '为谁服务？'),
+ 'l_a2': t('Para negocios en Madrid', 'For businesses in Madrid', 'Pour les entreprises à Madrid', '为马德里的企业'),
+ 'l_a2m': t('Negocios en Madrid', 'Businesses in Madrid', 'Entreprises à Madrid', '马德里的企业'),
+ 'l_scroll': t('Desliza', 'Scroll', 'Fais défiler', '向下滑动'),
+ 's_title': t('Servicios', 'Services', 'Services', '服务'),
+ 's_ex': t('Ejemplo', 'Example', 'Exemple', '案例'),
+ 's_inc': t('Incluye', 'Includes', 'Comprend', '包含'),
+ 's_rrss': t('RRSS', 'Social media', 'Réseaux sociaux', '社交媒体'),
+ 's_rrss_d': t('Que tu marca se vea y se note cada semana. Estrategia, línea visual y contenido con criterio, no publicar por publicar.',
+               'Make your brand seen and felt every week. Strategy, visual line and content with purpose, not posting for the sake of posting.',
+               'Que ta marque se voie et se remarque chaque semaine. Stratégie, ligne visuelle et contenu réfléchi, pas du contenu pour du contenu.',
+               '让你的品牌每周都被看见、被记住。有策略、有统一视觉的内容，而不是为发而发。'),
+ 's_rrss_i': t('Estrategia · Reels y carruseles · Edición de vídeo', 'Strategy · Reels and carousels · Video editing', 'Stratégie · Reels et carrousels · Montage vidéo', '策略 · Reels 与轮播图 · 视频剪辑'),
+ 's_web': t('Web', 'Web', 'Web', '网站'),
+ 's_web_d': t('Una web clara, rápida y pensada para móvil que explica qué haces en cinco segundos.',
+              'A clear, fast, mobile-first website that explains what you do in five seconds.',
+              'Un site clair, rapide et pensé pour mobile qui explique ce que tu fais en cinq secondes.',
+              '清晰、快速、优先适配手机的网站，五秒内讲清你是做什么的。'),
+ 's_web_i': t('Diseño a medida · Responsive · SEO básico', 'Custom design · Responsive · Basic SEO', 'Design sur mesure · Responsive · SEO de base', '定制设计 · 响应式 · 基础 SEO'),
+ 's_brand': t('Branding', 'Branding', 'Branding', '品牌设计'),
+ 's_brand_d': t('Identidad visual para que tu marca se reconozca y se elija sin competir por precio.',
+                'A visual identity so your brand gets recognised and chosen without competing on price.',
+                'Une identité visuelle pour que ta marque soit reconnue et choisie sans jouer sur le prix.',
+                '让品牌被认出、被选择的视觉形象，不靠价格竞争。'),
+ 's_brand_i': t('Logotipo e identidad · Packaging · Manual de marca', 'Logo and identity · Packaging · Brand guidelines', 'Logo et identité · Packaging · Charte de marque', '标志与视觉识别 · 包装 · 品牌手册'),
+ 's_camp': t('Campañas', 'Campaigns', 'Campagnes', '传播活动'),
+ 's_camp_d': t('Una idea potente y su ejecución completa para que una ciudad hable de ti.',
+               'A bold idea and its full execution so a whole city talks about you.',
+               'Une idée forte et son exécution complète pour que toute une ville parle de toi.',
+               '一个有力的创意加完整执行，让整座城市都在谈论你。'),
+ 's_camp_i': t('Concepto creativo · Dirección de arte · Piezas gráficas y audiovisuales', 'Creative concept · Art direction · Graphic and video pieces', 'Concept créatif · Direction artistique · Pièces graphiques et vidéo', '创意概念 · 艺术指导 · 平面与视频内容'),
+})
+# servicio -> (clave UI, proyecto de ejemplo)
+SERVICES = [('rrss', 'chulapo'), ('web', 'voz-caballa'), ('brand', 'borras'), ('camp', 'bay')]
+
+# ================= SEO (v24) =================
+UI.update({
+ 'm_home': t('Mr. Izquierdo | Imagen y comunicación para negocios en Madrid',
+             'Mr. Izquierdo | Image and communication for businesses in Madrid',
+             'Mr. Izquierdo | Image et communication pour les entreprises à Madrid',
+             'Mr. Izquierdo | 为马德里企业提供形象与传播'),
+ 'd_home': t('Imagen y comunicación para negocios en Madrid. Alex Izquierdo (Mr. Izquierdo), director creativo y diseñador gráfico: branding, campañas, redes sociales y diseño web.',
+             'Image and communication for businesses in Madrid. Alex Izquierdo (Mr. Izquierdo), creative director and graphic designer: branding, campaigns, social media and web design.',
+             'Image et communication pour les entreprises à Madrid. Alex Izquierdo (Mr. Izquierdo), directeur créatif et graphiste : branding, campagnes, réseaux sociaux et design web.',
+             '为马德里企业提供形象与传播。Alex Izquierdo（Mr. Izquierdo），创意总监与平面设计师：品牌设计、传播活动、社交媒体与网页设计。'),
+ 'h1_home': t('Imagen y comunicación para negocios en Madrid: Mr. Izquierdo, director creativo y diseñador gráfico',
+              'Image and communication for businesses in Madrid: Mr. Izquierdo, creative director and graphic designer',
+              'Image et communication pour les entreprises à Madrid : Mr. Izquierdo, directeur créatif et graphiste',
+              '为马德里企业提供形象与传播：创意总监与平面设计师 Mr. Izquierdo'),
+ 'h1_port': t('Proyectos de Mr. Izquierdo: portfolio de branding y campañas',
+              'Projects by Mr. Izquierdo: branding and campaign portfolio',
+              'Projets de Mr. Izquierdo : portfolio de branding et de campagnes',
+              'Mr. Izquierdo 的项目：品牌与传播作品集'),
+ 'p_img': t('imagen', 'image', 'image', '图片'),
+ 'svc_area': t('Madrid, España', 'Madrid, Spain', 'Madrid, Espagne', '西班牙马德里'),
+})

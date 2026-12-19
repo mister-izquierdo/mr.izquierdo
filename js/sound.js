@@ -63,6 +63,11 @@
     });
     box.appendChild(b);
   }
-  if (!muted) { start(); if (!started) arm(); }
+  /* la música no compite con la carga de la página: se pide un poco después de cargar (o en el primer gesto) */
+  if (!muted) {
+    arm();
+    var later = function () { setTimeout(function () { if (!muted && !started) { start(); } }, 1500); };
+    if (document.readyState === 'complete') later(); else addEventListener('load', later, { once: true });
+  }
   /* start() deja started=false si el navegador bloquea el autoplay: arm() ya se llama dentro */
 })();
