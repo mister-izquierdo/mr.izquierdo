@@ -152,6 +152,8 @@ def service_page(key):
     """Página de un servicio. Textos en data.py -> SERVICE_DATA (BRAND, WEB, RRSS, CAMP)."""
     S = SERVICE_DATA[key]; pg = SERVICE_PAGE[key]; b = lambda k: S[k][CUR]; by = {p['slug']: p for p in PROJECTS}; url = f'{SITE}{BASE}{pg}'
     isl, ifn = S['img']; iw, ih = MEDIA.get(isl, {}).get(ifn) or (2200, 1361); ialt = S['alt'][CUR] if 'alt' in S else ALTS[isl][ifn][CUR]
+    media = f'<img src="/assets/proyectos/{isl}/{ifn}" alt="{E(ialt)}" width="{iw}" height="{ih}" fetchpriority="high" decoding="async" draggable="false">'
+    live = f' data-live="{S["live"]}" data-title="{E(ialt)}"' if 'live' in S else ''
     more = ''.join(f'<a class="spill" href="{BASE}{SERVICE_PAGE[k]}" data-cur="click"><span>{E(ui("s_" + k))}</span><i>↗</i></a>' for k, _ in SERVICES if k != key)
     items = ''
     for ti, tx, sl in S['items']:
@@ -167,7 +169,7 @@ def service_page(key):
         {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Mr. Izquierdo", "item": SITE + BASE}, {"@type": "ListItem", "position": 2, "name": ui('s_title'), "item": SITE + BASE + "sobre-mi.html"}, {"@type": "ListItem", "position": 3, "name": ui("s_" + key), "item": url}]})))
     h += f'''<body data-page="service" data-root="/">
 {shell(2, pg)}<main class="about" id="main">
-<div class="vid{' ' + S['cls'] if S.get('cls') else ''}"><img src="/assets/proyectos/{isl}/{ifn}" alt="{E(ialt)}" width="{iw}" height="{ih}" fetchpriority="high" decoding="async" draggable="false"></div>
+<div class="vid{' ' + S['cls'] if S.get('cls') else ''}"{live}>{media}</div>
 <div class="txt">
 <section class="s"><h1 class="stt">{b('h1')}</h1><p class="big" data-sel>{mk(b('p1'))}</p></section>
 <section class="s s3b"><h2 class="stt">{b('inc')}</h2><div class="sgrid">

@@ -393,8 +393,10 @@ _PJ = BRAND['pj']; _FQ = BRAND['fq']; _INC = BRAND['inc']; _F_PLACE = BRAND['faq
 BRAND.update(img=('borras', '1.webp'), type='Branding')
 
 WEB = {
- 'img': ('voz-caballa', 'rectangulo-horizontal.webp'), 'cls': 'fit', 'type': 'Web design',
- 'alt': t('Web de Voz Caballa en un portátil', 'Voz Caballa website on a laptop', 'Site de Voz Caballa sur un ordinateur portable', '笔记本电脑上的 Voz Caballa 网站'),
+ 'live': 'https://vozcaballa.com/',   # web en vivo, se puede usar dentro de la página
+ 'img': ('voz-caballa', 'rectangulo-horizontal.webp'), 'cls': 'fit',   # respaldo: solo se ve si la web no responde
+ 'type': 'Web design',
+ 'alt': t('Web de Voz Caballa, interactiva', 'Voz Caballa website, interactive', 'Site de Voz Caballa, interactif', 'Voz Caballa 网站（可交互）'),
  'm': t('Diseño web en Madrid para negocios | Mr. Izquierdo', 'Web design in Madrid for businesses | Mr. Izquierdo', 'Design web à Madrid pour entreprises | Mr. Izquierdo', '马德里企业网页设计 | Mr. Izquierdo'),
  'd': t('Diseño web en Madrid para negocios: webs a medida, rápidas y pensadas para móvil que explican qué haces en cinco segundos. Sin plantillas con prisa.',
         'Web design in Madrid for businesses: custom, fast, mobile-first websites that explain what you do in five seconds. No rushed templates.',

@@ -267,6 +267,10 @@ html[lang=zh] .sd,html[lang=zh] .si{line-height:1.6}
 /* ================= PÁGINAS DE SERVICIO (branding, web, redes y campañas) ================= */
 .vid.fit{background:#c9c0b2}
 .vid.fit img{object-fit:contain;padding:0 2.4vw}
+.vid.fit iframe{position:absolute;inset:0;opacity:0;pointer-events:none}
+.vid.live{padding:13vh 3.6vw 15vh}
+.vid.live iframe{display:block;width:100%;height:100%;border:1px solid rgba(17,17,17,.35);border-radius:10px;background:#fff;box-shadow:0 10px 30px rgba(0,0,0,.12)}
+@media (max-width:760px){.vid.live{padding:88px 14px 14px}.vid.live iframe{width:133.34%;height:133.34%;transform:scale(.75);transform-origin:0 0}}
 /* recorta el texto de las esquinas de la foto para que no choque con la cabecera */
 .vid.crop img{transform:scale(1.14);transform-origin:50% 100%}
 @media (max-width:760px){.vid.crop img{transform:none}.vid.alto img{object-position:50% 0}}
