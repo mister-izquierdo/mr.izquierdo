@@ -55,3 +55,13 @@ IMÁGENES (versión final)
 - Publicar:  git add -A  /  git commit -m "v24"  /  git push
 - Search Console: añade la propiedad de dominio mrizquierdo.com, verifica con el TXT en Porkbun y envía https://mrizquierdo.com/sitemap.xml
 - La música empieza ~1,5 s después de cargar la página (o en el primer gesto) para no competir con el contenido.
+
+
+=== v25 · ARREGLOS SEO ===
+- Textos nuevos al final de herramientas/data.py: PSEO (título y descripción de Google por proyecto), ALTS (qué se ve en cada imagen) y BRAND, WEB, RRSS y CAMP (páginas de servicio).
+- Páginas de servicio en los 4 idiomas: branding.html, diseno-web.html, redes-sociales.html y campanas.html. Sus textos son BRAND, WEB, RRSS y CAMP en data.py.
+  No llevan precios ni plazos; se añaden en 'faq'.
+- Las imágenes de los carruseles y las portadas ahora también van en el HTML: después de cambiar js/slides.js o añadir imágenes hay que ejecutar build.py
+  (antes medios.py, si cambian las medidas).
+- Idiomas: ES / EN / FR / 中文 son enlaces reales, para que Google llegue a las versiones traducidas.
+- La música se pide en el primer gesto (clic, toque, tecla o rueda), no 1,5 s después de cargar.

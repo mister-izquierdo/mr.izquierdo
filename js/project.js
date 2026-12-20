@@ -16,7 +16,7 @@
     });
   }, { rootMargin: '0px 35% 0px 35%' });
   __cleanup(function () { vio.disconnect(); });
-  function watch() { [].slice.call(track.querySelectorAll('video')).forEach(function (v) { vio.observe(v); }); }
+  function watch() { [].slice.call(track.querySelectorAll('video')).forEach(function (v) { v.muted = true; vio.observe(v); }); }
   function tile(s) {
     var t = doc.createElement('div'); t.className = 'tile';
     if (!s) return t;
@@ -30,8 +30,12 @@
   var items = list.length ? list : [0, 0, 0, 0, 0, 0];
   var full = items.length === 1 && items[0] && items[0].iframe; if (full) car.classList.add('full');
   function build() {
-    track.innerHTML = ''; var frag = doc.createDocumentFragment();
-    items.forEach(function (s) { frag.appendChild(tile(s)); }); track.appendChild(frag);
+    /* build.py ya deja las imágenes en el HTML; si no coinciden con slides.js (p. ej. falta ejecutar build.py) se crean aquí */
+    var pre = [].slice.call(track.children), same = pre.length === items.length && items.every(function (s, i) { return pre[i].dataset.m === s; });
+    if (!same) {
+      track.innerHTML = ''; var frag = doc.createDocumentFragment();
+      items.forEach(function (s) { frag.appendChild(tile(s)); }); track.appendChild(frag);
+    }
     measure(function () { clones(); watch(); });
   }
   function measure(cb) {
