@@ -212,7 +212,7 @@ def gen_lang(l):
     # ---- Proyectos (pila)
     cards = ''
     for k, p in enumerate(PROJECTS):
-        s = p['slug']; pri = ' fetchpriority="high"' if k == 0 else ' loading="lazy" fetchpriority="low"' if k > 5 else ''
+        s = p['slug']; pri = ' fetchpriority="high"' if k == 0 else ' fetchpriority="low"' if k > 5 else ''
         cards += f'<a class="card" href="{BASE}proyectos/{s}.html" data-cur="click" data-cur-text="{E(p["name"])}" data-s="{s}"><picture><source media="(max-width:760px)" srcset="{cover(s, "vertical")}"><img src="{cover(s, "horizontal")}" alt="{E(p["name"])}: {E(PSEO[s][0][CUR])}" decoding="async" draggable="false"{pri}></picture></a>\n'
     h = head(ui('m_port'), ui('d_port'), 'portfolio.html', ld(ctx(person(), {"@type": "CollectionPage", "name": ui('m_port'), "url": SITE + BASE + "portfolio.html"},
        {"@type": "ItemList", "name": ui('dock_home2'), "itemListElement": [{"@type": "ListItem", "position": p['n'], "url": f"{SITE}{BASE}proyectos/{p['slug']}.html", "name": p['name']} for p in PROJECTS]})))
