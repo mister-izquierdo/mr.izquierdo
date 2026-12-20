@@ -65,3 +65,5 @@ IMÁGENES (versión final)
   (antes medios.py, si cambian las medidas).
 - Idiomas: ES / EN / FR / 中文 son enlaces reales, para que Google llegue a las versiones traducidas.
 - La música se pide en el primer gesto (clic, toque, tecla o rueda), no 1,5 s después de cargar.
+- Los .css y .js llevan una versión (?v=...) que pone build.py: después de tocar cualquiera de ellos hay que ejecutar build.py.
+- Las páginas de redes y campañas llevan vídeo ('video' en RRSS y CAMP). Su primer fotograma está en assets/posters/<proyecto>.webp.

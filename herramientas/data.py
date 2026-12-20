@@ -439,7 +439,7 @@ WEB = {
 }
 
 RRSS = {
- 'img': ('chulapo', '1.webp'), 'cls': 'crop', 'type': 'Social media management',
+ 'video': ('chulapo', '2.mp4'), 'type': 'Social media management',
  'm': t('Redes sociales para negocios en Madrid | Mr. Izquierdo', 'Social media for Madrid businesses | Mr. Izquierdo', 'Réseaux sociaux pour entreprises | Mr. Izquierdo', '马德里企业社交媒体 | Mr. Izquierdo'),
  'd': t('Redes sociales para negocios en Madrid: estrategia, línea visual, reels, carruseles y edición de vídeo. Contenido con criterio, no publicar por publicar.',
         'Social media for businesses in Madrid: strategy, visual line, reels, carousels and video editing. Content with purpose, not posting for the sake of it.',
@@ -484,7 +484,7 @@ RRSS = {
 }
 
 CAMP = {
- 'img': ('bay', '3.webp'), 'cls': 'alto', 'type': 'Advertising campaign',
+ 'video': ('bay', '2.mp4'), 'type': 'Advertising campaign',
  'm': t('Campañas creativas en Madrid | Mr. Izquierdo', 'Creative campaigns in Madrid | Mr. Izquierdo', 'Campagnes créatives à Madrid | Mr. Izquierdo', '马德里创意传播活动 | Mr. Izquierdo'),
  'd': t('Campañas de comunicación en Madrid: concepto creativo, dirección de arte y piezas gráficas y audiovisuales para que una ciudad hable de ti.',
         'Communication campaigns in Madrid: creative concept, art direction, graphic and video pieces so a whole city talks about you.',

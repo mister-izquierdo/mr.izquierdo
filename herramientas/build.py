@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 # Genera js/data.js y todos los HTML (es en la raíz; en/, fr/ y zh/ en su carpeta) a partir de data.py.
 # Uso:  python herramientas/build.py
-import json, os, html, re, datetime
+import json, os, html, re, datetime, hashlib
 from data import *
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 E = html.escape
@@ -67,6 +67,9 @@ def tiles(p):
         o += f'<div class="tile" data-m="{E(f)}"{box}>{m}</div>'
     return o
 
+# versión de cada .css/.js según su contenido: si cambia, el navegador descarga el nuevo y nunca mezcla archivos viejos con páginas nuevas
+def ver(p): return f"/{p}?v={hashlib.md5(open(os.path.join(ROOT, p), 'rb').read().replace(b'\r\n', b'\n')).hexdigest()[:8]}"
+
 # ---- piezas comunes (usan CUR y BASE globales)
 def og_for(path_slug=None):
     if path_slug and os.path.exists(os.path.join(ROOT, 'assets/og', path_slug + '.jpg')): return f'assets/og/{path_slug}.jpg'
@@ -94,7 +97,7 @@ def head(title, desc, path, extra='', og='assets/og-image.jpg', theme='#F7F7F5',
 <link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" href="/assets/favicon.svg" type="image/svg+xml"><link rel="icon" href="/assets/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png"><link rel="manifest" href="/manifest.webmanifest">
 <link rel="preload" href="/fonts/inter-regular.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/css/style.css">
+<link rel="stylesheet" href="{ver('css/style.css')}">
 {extra}</head>'''
 
 LNAME = {'es': 'ES', 'en': 'EN', 'fr': 'FR', 'zh': '中文'}
@@ -112,7 +115,7 @@ def shell(idx, path=''):
 <a href="{BASE}contacto.html" data-cur="contact" data-i-aria="dock_contact" aria-label="{E(ui('dock_contact'))}"{cur(3)}><img src="/assets/emoji/phone.png" width="64" height="64" alt="" draggable="false"></a></nav>
 '''
 def scripts(more=()):
-    return '<script src="/js/data.js"></script>\n<script src="/js/app.js" defer></script>\n<script src="/js/sound.js" defer></script>\n' + ''.join(f'<script src="/js/{m}.js" data-pg="{m}" defer></script>\n' for m in more)
+    return f'<script src="{ver("js/data.js")}"></script>\n<script src="{ver("js/app.js")}" defer></script>\n<script src="{ver("js/sound.js")}" defer></script>\n' + ''.join(f'<script src="{ver(f"js/{m}.js")}" data-pg="{m}" defer></script>\n' for m in more)
 def foot():
     return f'''<footer class="foot" id="foot"><div class="fbig" id="fbig" data-cur="me" aria-hidden="true">Izquierdo</div>
 <div class="flinks"><a href="https://wa.me/{PHONE[1:]}" target="_blank" rel="noopener">Whatsapp<i>↗</i></a><a href="{INSTA}" target="_blank" rel="noopener">Instagram<i>↗</i></a><a href="{TIKTOK}" target="_blank" rel="noopener">TikTok<i>↗</i></a><a href="mailto:{MAIL}">E-mail<i>↗</i></a></div>
@@ -151,8 +154,12 @@ def ab(k): return mk(ui(k))
 def service_page(key):
     """Página de un servicio. Textos en data.py -> SERVICE_DATA (BRAND, WEB, RRSS, CAMP)."""
     S = SERVICE_DATA[key]; pg = SERVICE_PAGE[key]; b = lambda k: S[k][CUR]; by = {p['slug']: p for p in PROJECTS}; url = f'{SITE}{BASE}{pg}'
-    isl, ifn = S['img']; iw, ih = MEDIA.get(isl, {}).get(ifn) or (2200, 1361); ialt = S['alt'][CUR] if 'alt' in S else ALTS[isl][ifn][CUR]
-    media = f'<img src="/assets/proyectos/{isl}/{ifn}" alt="{E(ialt)}" width="{iw}" height="{ih}" fetchpriority="high" decoding="async" draggable="false">'
+    if 'video' in S:   # vídeo de un proyecto; el primer fotograma está en assets/posters/<proyecto>.webp
+        vsl, vfn = S['video']; ialt = ''
+        media = f'<video autoplay muted loop playsinline preload="auto" poster="/assets/posters/{vsl}.webp" aria-hidden="true" tabindex="-1" disablepictureinpicture><source src="/assets/proyectos/{vsl}/{vfn}" type="video/mp4"></video>'
+    else:
+        isl, ifn = S['img']; iw, ih = MEDIA.get(isl, {}).get(ifn) or (2200, 1361); ialt = S['alt'][CUR] if 'alt' in S else ALTS[isl][ifn][CUR]
+        media = f'<img src="/assets/proyectos/{isl}/{ifn}" alt="{E(ialt)}" width="{iw}" height="{ih}" fetchpriority="high" decoding="async" draggable="false">'
     live = f' data-live="{S["live"]}" data-title="{E(ialt)}"' if 'live' in S else ''
     more = ''.join(f'<a class="spill" href="{BASE}{SERVICE_PAGE[k]}" data-cur="click"><span>{E(ui("s_" + k))}</span><i>↗</i></a>' for k, _ in SERVICES if k != key)
     items = ''
@@ -276,8 +283,8 @@ def gen_lang(l):
 <div class="ghost fx" id="ghostm" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26"><path d="M3 2.5v17l4.6-4.3 3.2 7.2 2.8-1.2-3.1-7h6.3z"/></svg><span data-i="more">{ui('more')}</span></div>
 <section class="info" id="info"><div class="mhead"><h2 class="mt">{E(p['name'])}</h2>{meta}</div><p class="desc" data-f="desc">{E(dd)}</p></section>
 </main>
-{foot()}<script src="/js/slides.js" data-pg="slides"></script>
-<script src="/js/media.js" data-pg="media"></script>
+{foot()}<script src="{ver('js/slides.js')}" data-pg="slides"></script>
+<script src="{ver('js/media.js')}" data-pg="media"></script>
 {scripts(['project'])}</body></html>
 '''
         w(out(f'proyectos/{s}.html'), h)

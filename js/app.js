@@ -199,6 +199,9 @@
     fetch(url, { credentials: 'same-origin' }).then(function (r) { if (!r.ok && r.status !== 404) throw 0; return r.text(); }).then(function (txt) {
       var nd = new DOMParser().parseFromString(txt, 'text/html');
       if (!nd.body || !nd.body.dataset.page) throw 0;
+      /* si la web se ha actualizado mientras estaba abierta, carga la página entera para no mezclar versiones */
+      var sig = function (d) { return ['link[rel=stylesheet]', 'script[src*="/app.js"]', 'script[src*="/data.js"]', 'script[src*="/sound.js"]'].map(function (q) { var e = d.querySelector(q); return e && (e.getAttribute('href') || e.getAttribute('src')); }).join(); };
+      if (sig(nd) !== sig(doc)) { if (noPush) location.reload(); else location.href = url; return; }
       var swap = function () {
         runCleanups();
         if (!noPush) history.pushState(null, '', url);
