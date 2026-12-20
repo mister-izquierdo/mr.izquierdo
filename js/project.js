@@ -20,7 +20,7 @@
   function tile(s) {
     var t = doc.createElement('div'); t.className = 'tile';
     if (!s) return t;
-    if (s.iframe) { t.className = 'tile fr'; var f = doc.createElement('iframe'); f.src = s.iframe; f.loading = 'lazy'; f.title = slug; f.referrerPolicy = 'no-referrer'; t.appendChild(f); return t; }
+    if (s.iframe) { t.className = 'tile fr'; var f = doc.createElement('iframe'); __live(s.iframe).catch(function () { return s.iframe; }).then(function (u) { f.src = u; }); f.title = slug; f.referrerPolicy = 'no-referrer'; t.appendChild(f); return t; }
     var dm = MED[s];
     if (/\.(mp4|webm)$/i.test(s)) { var v = doc.createElement('video'); v.src = base + s; v.muted = true; v.defaultMuted = true; v.setAttribute('muted', ''); v.loop = true; v.playsInline = true; v.setAttribute('aria-hidden', 'true'); v.preload = 'none'; t.appendChild(v); if (dm) { v.width = dm[0]; v.height = dm[1]; t.style.aspectRatio = dm[0] + '/' + dm[1]; t.dataset.k = 1; } else t.style.aspectRatio = 'auto'; return t; }
     var i = doc.createElement('img'); i.src = base + s; nImg++; i.alt = altOf(nImg); i.decoding = 'async'; i.draggable = false; i.loading = nImg > 3 ? 'lazy' : 'eager'; t.appendChild(i);

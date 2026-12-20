@@ -67,3 +67,5 @@ IMÁGENES (versión final)
 - La música se pide en el primer gesto (clic, toque, tecla o rueda), no 1,5 s después de cargar.
 - Los .css y .js llevan una versión (?v=...) que pone build.py: después de tocar cualquiera de ellos hay que ejecutar build.py.
 - Las páginas de redes y campañas llevan vídeo ('video' en RRSS y CAMP). Su primer fotograma está en assets/posters/<proyecto>.webp.
+- /voz-caballa/ es una copia de vozcaballa.com para conexiones que bloquean su dirección. Se usa sola si la web real no responde en 3 s. Los testimonios se leen en directo.
+  Si cambias el diseño de Voz Caballa: python herramientas/copia_voz_caballa.py <carpeta del proyecto con npm ci hecho>
