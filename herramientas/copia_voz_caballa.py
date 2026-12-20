@@ -44,6 +44,9 @@ patch('lib/supabase-publico.ts', ('function cliente() {', 'let unico: ReturnType
 # el botón de compartir también lleva data-categoria: sin .chip, pulsarlo filtraba la lista y la vaciaba
 patch('scripts/testimonios.ts', (".closest<HTMLAnchorElement>('[data-categoria]')", ".closest<HTMLAnchorElement>('.chip[data-categoria]')"), ("raiz.querySelectorAll<HTMLAnchorElement>('[data-categoria]')", "raiz.querySelectorAll<HTMLAnchorElement>('.chip[data-categoria]')"))
 
+# «Ver más» se quedaba desactivado tras la primera pulsación
+patch('scripts/testimonios.ts', ("    boton.href = ", "    boton.removeAttribute('aria-busy');\n    boton.href = "))
+
 # lista de testimonios: el navegador pregunta directamente a la base de datos
 s = (P / 'testimonios.astro').read_text(encoding='utf-8')
 i, j = s.index('let items:'), s.index('const hayMas =')
