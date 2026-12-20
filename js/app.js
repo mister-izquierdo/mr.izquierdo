@@ -47,25 +47,21 @@
         var f = e.dataset.f;
         e.textContent = f === 'year' ? P.year : f === 'cat' ? P.cat[lang] : f === 'progs' ? P.progs[lang] : f === 'role' ? P.role[lang] : P.desc[lang];
       });
-      doc.title = P.name + ' | ' + P.cat[lang] + ' | Mr. Izquierdo';
-      setMeta(P.desc[lang].slice(0, 158));
-    } else {
-      var tk = { land: 'home', home: 'port', about: 'about', contact: 'contact' }[page];
-      if (tk) { doc.title = T('m_' + tk); setMeta(T('d_' + tk)); }
     }
-    $$('.langs button[data-l]').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.l === lang); });
+    /* el título y la descripción ya vienen en el HTML de cada idioma (data.py) */
     window.dispatchEvent(new Event('langchange'));
   }
   function buildLangs() {
-    var box = $('#langs'); if (!box) return; $$('button[data-l]', box).forEach(function (x) { x.remove(); });
-    var show = ['es', 'en']; if (lang === 'fr' || lang === 'zh') show.push(lang);
-    show.forEach(function (l) {
-      var b = doc.createElement('button'); b.type = 'button'; b.dataset.l = l; b.textContent = { es: 'ES', en: 'EN', fr: 'FR', zh: '中文' }[l];
-      b.setAttribute('aria-pressed', l === lang);
-      b.addEventListener('click', function () { safeSet('lang', l); if (l !== lang) nav(new URL(langUrl(l), location.href).href); });
-      box.insertBefore(b, $('.snd', box));
+    /* son enlaces reales (los sigue Google); aquí solo se actualizan al navegar sin recarga */
+    $$('#langs a[data-l]').forEach(function (a) {
+      a.setAttribute('href', langUrl(a.dataset.l));
+      if (a.dataset.l === lang) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
     });
   }
+  if ($('#langs')) $('#langs').addEventListener('click', function (e) {
+    var a = e.target.closest('a[data-l]'); if (!a) return;
+    safeSet('lang', a.dataset.l); if (a.dataset.l === lang) e.preventDefault();
+  });
   /* la raíz (/) es siempre español; quien entra por primera vez desde un dispositivo en otro idioma (o ya eligió otro) pasa a su versión */
   var PL = urlLang(location.href);
   if (!PL) {
@@ -116,7 +112,7 @@
       ticking = false;
       var ft = foot.getBoundingClientRect().top, bottomRest = innerHeight - (parseFloat(getComputedStyle(dock).bottom) || 18);
       dock.style.setProperty('--dy', Math.min(0, ft - bottomRest - gap) + 'px');
-      if (tbg) tbg.style.opacity = (page === 'about' ? ft > 70 : page === 'project' ? (scrollY > innerHeight * .45 && ft > 70) : false) ? 1 : 0;
+      if (tbg) tbg.style.opacity = (page === 'about' || page === 'service' ? ft > 70 : page === 'project' ? (scrollY > innerHeight * .45 && ft > 70) : false) ? 1 : 0;
     };
     var req = function () { if (!ticking) { ticking = true; requestAnimationFrame(upd); } };
     __on(window, 'scroll', req, { passive: true }); __on(window, 'resize', req); req();
@@ -234,7 +230,7 @@
 
   function initPage() {
     page = body.dataset.page; slug = body.dataset.slug;
-    var di = page === 'about' ? 2 : page === 'contact' ? 3 : (page === 'home' || page === 'project') ? 1 : 0; setDock(di, true);
+    var di = page === 'about' || page === 'service' ? 2 : page === 'contact' ? 3 : (page === 'home' || page === 'project') ? 1 : 0; setDock(di, true);
     initChrome(); applyLang();
   }
   doc.addEventListener('mouseover', function () {}, { passive: true });

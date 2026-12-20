@@ -10,7 +10,7 @@ CUR = 'es'; BASE = '/'          # idioma y carpeta de la página que se está ge
 def base_of(l): return '/' if l == 'es' else f'/{l}/'
 def w(p, s):
     p = os.path.join(ROOT, p); os.makedirs(os.path.dirname(p), exist_ok=True)
-    open(p, 'w', encoding='utf-8').write(s)
+    open(p, 'w', encoding='utf-8', newline='\n').write(s)
 def out(p): return (CUR + '/' if CUR != 'es' else '') + p
 def ui(k): return UI[k][CUR]
 
@@ -40,6 +40,32 @@ for p in PROJECTS:
         progs={l: progs_txt(p['progs'], l) for l in L}, role={l: role_txt(p['role'], l) for l in L}))
 D['LINKS'] = dict(phone=PHONE, mail=MAIL, insta=INSTA, tiktok=TIKTOK)
 w('js/data.js', '/* Generado por herramientas/build.py a partir de data.py. No editar a mano. */\nwindow.D=' + json.dumps(D, ensure_ascii=False, separators=(',', ':')) + ';\n')
+
+# ---- imágenes: se leen de js/slides.js y js/media.js para que también estén en el HTML (buscadores y carga más rápida)
+def rd(p): return open(os.path.join(ROOT, p), encoding='utf-8').read()
+SLIDES = {}
+for _s, _l in re.findall(r"'([\w-]+)':\s*\[(.*?)\]", rd('js/slides.js').split('window.SLIDES', 1)[1].split('window.COVERS', 1)[0], re.S):
+    SLIDES[_s] = [] if 'iframe' in _l else re.findall(r"'([^']+)'", _l)
+MEDIA = json.loads(re.search(r'window\.MEDIA=(.*);', rd('js/media.js')).group(1))
+def cover(s, kind):
+    for e in ('webp', 'jpg', 'png'):
+        if os.path.exists(os.path.join(ROOT, 'assets/proyectos', s, f'rectangulo-{kind}.{e}')): return f'/assets/proyectos/{s}/rectangulo-{kind}.{e}'
+    return ''
+def alt_of(p, f, n):
+    a = ALTS.get(p['slug'], {}).get(f)
+    return a[CUR] if a else f"{p['name']}: {CAT[p['cat']][CUR]}, {ui('p_img')} {n}"
+def tiles(p):
+    o = ''; n = 0
+    for f in SLIDES.get(p['slug'], []):
+        d = MEDIA.get(p['slug'], {}).get(f); src = f"/assets/proyectos/{p['slug']}/{f}"
+        box = f' data-k="1" style="aspect-ratio:{d[0]}/{d[1]}"' if d else ' style="aspect-ratio:auto"'
+        wh = f' width="{d[0]}" height="{d[1]}"' if d else ''
+        if re.search(r'\.(mp4|webm)$', f, re.I): m = f'<video src="{src}" muted loop playsinline preload="none" aria-hidden="true"{wh}></video>'
+        else:
+            n += 1; pri = ' fetchpriority="high"' if n == 1 else ''
+            m = f'<img src="{src}" alt="{E(alt_of(p, f, n))}" decoding="async" draggable="false" loading="{"lazy" if n > 3 else "eager"}"{pri}{wh}>'
+        o += f'<div class="tile" data-m="{E(f)}"{box}>{m}</div>'
+    return o
 
 # ---- piezas comunes (usan CUR y BASE globales)
 def og_for(path_slug=None):
@@ -71,11 +97,14 @@ def head(title, desc, path, extra='', og='assets/og-image.jpg', theme='#F7F7F5',
 <link rel="stylesheet" href="/css/style.css">
 {extra}</head>'''
 
-def shell(idx):
+LNAME = {'es': 'ES', 'en': 'EN', 'fr': 'FR', 'zh': '中文'}
+def langs(path):
+    return ''.join(f'<a href="{base_of(l)}{path}" hreflang="{l}" lang="{l}" data-l="{l}"{" aria-current=" + chr(34) + "true" + chr(34) if l == CUR else ""}>{LNAME[l]}</a>' for l in L)
+def shell(idx, path=''):
     cur = lambda i: ' aria-current="page"' if idx == i else ''
     return f'''<header class="top" id="top"><a class="t-l" href="{BASE}" data-cur="me" aria-label="Mr. Izquierdo">Mr.</a><span class="t-rr"><span class="t-c" data-i="portfolio">{ui('portfolio')}</span><span class="t-r">2027</span></span></header>
 <div class="topbg" id="topbg"></div>
-<div class="langs" id="langs" role="group" aria-label="Idioma"></div>
+<div class="langs" id="langs" role="group" aria-label="Idioma">{langs(path)}</div>
 <nav class="dock" id="dock" aria-label="Principal" data-idx="{idx}"><span class="ind" id="ind"></span>
 <a href="{BASE}" data-cur="land" data-i-aria="dock_home" aria-label="{E(ui('dock_home'))}"{cur(0)}><img src="/assets/emoji/house.png" width="64" height="64" alt="" draggable="false"></a>
 <a href="{BASE}portfolio.html" data-cur="proj" data-i-aria="dock_home2" aria-label="{E(ui('dock_home2'))}"{cur(1)}><img src="/assets/emoji/eyes.png" width="64" height="64" alt="" draggable="false"></a>
@@ -90,12 +119,13 @@ def foot():
 <div class="fcols"><div><h2 data-i="f_h1">{ui('f_h1')}</h2><p data-ih="f_1">{ui('f_1')}</p></div><div><h2 data-i="f_h2">{ui('f_h2')}</h2><p data-ih="f_2">{ui('f_2')}</p></div><div><h2 data-i="f_h3">{ui('f_h3')}</h2><p><a href="mailto:{MAIL}">{MAIL}</a><br><a href="tel:{PHONE}">+34 648 74 97 85</a><br><a href="{INSTA}" target="_blank" rel="noopener">Instagram</a></p></div><div><h2 data-i="f_h4">{ui('f_h4')}</h2><p data-ih="f_4">{ui('f_4')}</p></div></div></footer>
 '''
 def person():
-    return {"@type": "Person", "@id": SITE + "/#alex", "name": "Alex Izquierdo", "alternateName": "Mr. Izquierdo", "jobTitle": "Creative Director & Graphic Designer",
+    return {"@type": "Person", "@id": SITE + "/#alex", "name": "Alex Izquierdo", "alternateName": "Mr. Izquierdo", "jobTitle": JOB[CUR],
           "url": SITE + "/", "email": MAIL, "telephone": "+34 648 74 97 85", "sameAs": [INSTA, TIKTOK],
           "address": {"@type": "PostalAddress", "addressLocality": "Madrid", "postalCode": "28015", "addressCountry": "ES"},
           "knowsAbout": ["Branding", "Rebranding", "Social media campaigns", "Graphic design", "Web design", "Video editing"]}
 def business():
-    cat = [{"@type": "Offer", "itemOffered": {"@type": "Service", "name": UI['s_' + k][CUR], "description": UI['s_' + k + '_d'][CUR]}} for k, _ in SERVICES]
+    cat = [{"@type": "Offer", "itemOffered": {"@type": "Service", "name": UI['s_' + k][CUR], "description": UI['s_' + k + '_d'][CUR],
+            **({"url": SITE + BASE + SERVICE_PAGE[k]} if k in SERVICE_PAGE else {})}} for k, _ in SERVICES]
     return {"@type": "ProfessionalService", "@id": SITE + "/#negocio", "name": "Mr. Izquierdo", "alternateName": "Alex Izquierdo",
             "description": UI['d_home'][CUR], "url": SITE + BASE, "image": SITE + "/assets/og-image.jpg", "logo": SITE + "/assets/icon-512.png",
             "telephone": "+34 648 74 97 85", "email": MAIL, "sameAs": [INSTA, TIKTOK], "founder": {"@id": SITE + "/#alex"},
@@ -111,9 +141,49 @@ def serv_html():
     s = ''
     for k, slug in SERVICES:
         pj = [p for p in PROJECTS if p['slug'] == slug][0]
-        s += f'''<article class="sv"><h3 data-i="s_{k}">{ui('s_'+k)}</h3><p class="sd" data-i="s_{k}_d">{ui('s_'+k+'_d')}</p><p class="si"><b data-i="s_inc">{ui('s_inc')}</b><span data-i="s_{k}_i">{ui('s_'+k+'_i')}</span></p><a class="spill" href="{BASE}proyectos/{slug}.html" data-cur="click"><span><span data-i="s_ex">{ui('s_ex')}</span>: {E(pj['name'])}</span><i>↗</i></a></article>\n'''
+        hh = f'<h3 data-i="s_{k}">{ui("s_"+k)}</h3>'
+        if k in SERVICE_PAGE: hh = f'<h3><a href="{BASE}{SERVICE_PAGE[k]}" data-cur="click"><span data-i="s_{k}">{ui("s_"+k)}</span><i>↗</i></a></h3>'
+        s += f'''<article class="sv">{hh}<p class="sd" data-i="s_{k}_d">{ui('s_'+k+'_d')}</p><p class="si"><b data-i="s_inc">{ui('s_inc')}</b><span data-i="s_{k}_i">{ui('s_'+k+'_i')}</span></p><a class="spill" href="{BASE}proyectos/{slug}.html" data-cur="click"><span><span data-i="s_ex">{ui('s_ex')}</span>: {E(pj['name'])}</span><i>↗</i></a></article>\n'''
     return s
-def ab(k): return re.sub(r'\[\[(.*?)\]\]', r'<mark class="sm">\1</mark>', ui(k))
+def mk(s): return re.sub(r'\[\[(.*?)\]\]', r'<mark class="sm">\1</mark>', s)
+def ab(k): return mk(ui(k))
+
+def service_page(key):
+    """Página de un servicio. Textos en data.py -> SERVICE_DATA (BRAND, WEB, RRSS, CAMP)."""
+    S = SERVICE_DATA[key]; pg = SERVICE_PAGE[key]; b = lambda k: S[k][CUR]; by = {p['slug']: p for p in PROJECTS}; url = f'{SITE}{BASE}{pg}'
+    isl, ifn = S['img']; iw, ih = MEDIA.get(isl, {}).get(ifn) or (2200, 1361); ialt = S['alt'][CUR] if 'alt' in S else ALTS[isl][ifn][CUR]
+    media = f'<img src="/assets/proyectos/{isl}/{ifn}" alt="{E(ialt)}" width="{iw}" height="{ih}" fetchpriority="high" decoding="async" draggable="false">'
+    live = f' data-live="{S["live"]}" data-title="{E(ialt)}"' if 'live' in S else ''
+    more = ''.join(f'<a class="spill" href="{BASE}{SERVICE_PAGE[k]}" data-cur="click"><span>{E(ui("s_" + k))}</span><i>↗</i></a>' for k, _ in SERVICES if k != key)
+    items = ''
+    for ti, tx, sl in S['items']:
+        ex = f'''<a class="spill" href="{BASE}proyectos/{sl}.html" data-cur="click"><span>{ui('s_ex')}: {E(by[sl]['name'])}</span><i>↗</i></a>''' if sl else ''
+        items += f'<article class="sv"><h3>{E(ti[CUR])}</h3><p class="sd">{E(tx[CUR])}</p>{ex}</article>\n'
+    pj = ''
+    for sl in S['projects']:
+        p = by[sl]
+        pj += f'''<a href="{BASE}proyectos/{sl}.html" data-cur="click" data-cur-text="{E(p['name'])}"><img src="{cover(sl, 'vertical')}" alt="" loading="lazy" decoding="async" draggable="false"><span>{E(p['name'])}<i>↗</i></span><small>{E(PSEO[sl][0][CUR])}</small></a>\n'''
+    fq = ''.join(f'<article class="sv"><h3>{E(q[CUR])}</h3><p class="sd">{E(a[CUR])}</p></article>\n' for q, a in S['faq'])
+    h = head(b('m'), b('d'), pg, ld(ctx(person(), business(),
+        {"@type": "Service", "@id": url + "#servicio", "name": b('h1'), "serviceType": S['type'], "description": b('d'), "url": url, "provider": {"@id": SITE + "/#negocio"}, "areaServed": {"@type": "City", "name": "Madrid"}},
+        {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Mr. Izquierdo", "item": SITE + BASE}, {"@type": "ListItem", "position": 2, "name": ui('s_title'), "item": SITE + BASE + "sobre-mi.html"}, {"@type": "ListItem", "position": 3, "name": ui("s_" + key), "item": url}]})))
+    h += f'''<body data-page="service" data-root="/">
+{shell(2, pg)}<main class="about" id="main">
+<div class="vid{' ' + S['cls'] if S.get('cls') else ''}"{live}>{media}</div>
+<div class="txt">
+<section class="s"><h1 class="stt">{b('h1')}</h1><p class="big" data-sel>{mk(b('p1'))}</p></section>
+<section class="s s3b"><h2 class="stt">{b('inc')}</h2><div class="sgrid">
+{items}</div></section>
+<section class="s s3b"><h2 class="stt">{b('pj')}</h2><div class="bgrid">
+{pj}</div></section>
+<section class="s s3b"><h2 class="stt">{b('fq')}</h2><div class="sgrid one">
+{fq}</div></section>
+<section class="s smore"><h2 class="stt">{ui('s_more')}</h2><p class="spills">{more}</p></section>
+<section class="s s4"><nav class="alinks"><a href="{BASE}contacto.html"><span data-i="a_write">{ui('a_write')}</span><i>↗</i></a><a href="{BASE}portfolio.html"><span data-i="a_proj">{ui('a_proj')}</span><i>↗</i></a></nav></section>
+</div></main>
+{foot()}{scripts(['about'])}</body></html>
+'''
+    w(out(pg), h)
 
 def gen_lang(l):
     global CUR, BASE
@@ -134,13 +204,13 @@ def gen_lang(l):
 
     # ---- Proyectos (pila)
     cards = ''
-    for p in PROJECTS:
-        s = p['slug']
-        cards += f'<a class="card" href="{BASE}proyectos/{s}.html" data-cur="click" data-cur-text="{E(p["name"])}" data-s="{s}"><img alt="{E(p["name"])}: {E(CAT[p["cat"]][CUR])}" decoding="async" draggable="false"></a>\n'
+    for k, p in enumerate(PROJECTS):
+        s = p['slug']; pri = ' fetchpriority="high"' if k == 0 else ' loading="lazy" fetchpriority="low"' if k > 5 else ''
+        cards += f'<a class="card" href="{BASE}proyectos/{s}.html" data-cur="click" data-cur-text="{E(p["name"])}" data-s="{s}"><picture><source media="(max-width:760px)" srcset="{cover(s, "vertical")}"><img src="{cover(s, "horizontal")}" alt="{E(p["name"])}: {E(PSEO[s][0][CUR])}" decoding="async" draggable="false"{pri}></picture></a>\n'
     h = head(ui('m_port'), ui('d_port'), 'portfolio.html', ld(ctx(person(), {"@type": "CollectionPage", "name": ui('m_port'), "url": SITE + BASE + "portfolio.html"},
        {"@type": "ItemList", "name": ui('dock_home2'), "itemListElement": [{"@type": "ListItem", "position": p['n'], "url": f"{SITE}{BASE}proyectos/{p['slug']}.html", "name": p['name']} for p in PROJECTS]})))
     h += f'''<body data-page="home" data-root="/">
-{shell(1)}<main class="home" id="main"><h1 class="sr" data-i="h1_port">{ui('h1_port')}</h1>
+{shell(1, 'portfolio.html')}<main class="home" id="main"><h1 class="sr" data-i="h1_port">{ui('h1_port')}</h1>
 <div class="stack" id="stack">
 {cards}</div>
 <div class="ghost" id="ghost" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26"><path d="M3 2.5v17l4.6-4.3 3.2 7.2 2.8-1.2-3.1-7h6.3z"/></svg><span data-i="click">{ui('click')}</span></div></main>
@@ -151,7 +221,7 @@ def gen_lang(l):
     # ---- Sobre mí
     h = head(ui('m_about'), ui('d_about'), 'sobre-mi.html', ld(ctx(person(), business(), {"@type": "AboutPage", "url": SITE + BASE + "sobre-mi.html", "mainEntity": {"@id": SITE + "/#alex"}})))
     h += f'''<body data-page="about" data-root="/">
-{shell(2)}<main class="about" id="main">
+{shell(2, 'sobre-mi.html')}<main class="about" id="main">
 <div class="vid" data-cur="me"><video autoplay muted loop playsinline preload="auto" poster="/assets/sobre.jpg" aria-hidden="true" tabindex="-1" disablepictureinpicture><source src="/assets/sobre.mp4" type="video/mp4"></video></div>
 <div class="txt">
 <section class="s"><h1 class="sr">Alex Izquierdo (Mr. Izquierdo)</h1><p class="big" data-sel data-ih="ab1">{ab('ab1')}</p></section>
@@ -166,10 +236,12 @@ def gen_lang(l):
 '''
     w(out('sobre-mi.html'), h)
 
+    for k, _ in SERVICES: service_page(k)
+
     # ---- Contacto
     h = head(ui('m_contact'), ui('d_contact'), 'contacto.html', ld(ctx(person(), {"@type": "ContactPage", "url": SITE + BASE + "contacto.html", "mainEntity": {"@id": SITE + "/#alex"}})))
     h += f'''<body data-page="contact" data-root="/">
-{shell(3)}<main class="contact" id="main"><h1 class="sr">{ui('dock_contact')} · Mr. Izquierdo</h1>
+{shell(3, 'contacto.html')}<main class="contact" id="main"><h1 class="sr">{ui('dock_contact')} · Mr. Izquierdo</h1>
 <div class="tel" aria-hidden="true"><video id="telv" autoplay muted loop playsinline preload="auto" disablepictureinpicture tabindex="-1"><source src="/assets/tel.webm" type="video/webm"></video></div>
 <div class="cb"><p class="lab" data-i="c_call">{ui('c_call')}</p><button class="big" id="phoneBtn" type="button" aria-haspopup="dialog">{PHONE_TXT}</button></div>
 <div class="cb"><p class="lab" data-i="c_write">{ui('c_write')}</p><a class="big" href="mailto:{MAIL}">{MAIL}</a></div>
@@ -183,20 +255,22 @@ def gen_lang(l):
     n = len(PROJECTS)
     for i, p in enumerate(PROJECTS):
         s = p['slug']; prev = PROJECTS[(i - 1) % n]['slug']; nxt = PROJECTS[(i + 1) % n]['slug']
-        dd = p['desc'][CUR]; catn = CAT[p['cat']][CUR]
-        meta = f'''<dl class="meta"><div><dt data-i="p_cat">{ui('p_cat')}</dt><dd data-f="cat">{catn}</dd></div><div><dt data-i="p_prog">{ui('p_prog')}</dt><dd data-f="progs">{progs_txt(p['progs'], CUR)}</dd></div><div><dt data-i="p_year">{ui('p_year')}</dt><dd data-f="year">{p['year']}</dd></div><div><dt data-i="p_role">{ui('p_role')}</dt><dd data-f="role">{role_txt(p['role'], CUR)}</dd></div></dl>'''
-        title = f"{p['name']} | {catn} | Mr. Izquierdo"
+        dd = p['desc'][CUR]; catn = CAT[p['cat']][CUR]; st, sd = PSEO[s][0][CUR], PSEO[s][1][CUR]
+        cat_html = f'<a href="{BASE}{SERVICE_PAGE[CAT_SERVICE[p['cat']]]}" data-f="cat">{catn}</a>' if p['cat'] in CAT_SERVICE else f'<span data-f="cat">{catn}</span>'
+        colon = '：' if CUR == 'zh' else ' : ' if CUR == 'fr' else ': '
+        meta = f'''<dl class="meta"><div><dt data-i="p_cat">{ui('p_cat')}</dt><dd>{cat_html}</dd></div><div><dt data-i="p_prog">{ui('p_prog')}</dt><dd data-f="progs">{progs_txt(p['progs'], CUR)}</dd></div><div><dt data-i="p_year">{ui('p_year')}</dt><dd data-f="year">{p['year']}</dd></div><div><dt data-i="p_role">{ui('p_role')}</dt><dd data-f="role">{role_txt(p['role'], CUR)}</dd></div></dl>'''
+        title = f"{p['name']}{colon}{st} | Mr. Izquierdo"
         purl = f"{SITE}{BASE}proyectos/{s}.html"
-        h = head(title, dd[:158], f'proyectos/{s}.html', ld(ctx(
+        h = head(title, sd, f'proyectos/{s}.html', ld(ctx(
             {"@type": "CreativeWork", "name": p['name'], "description": dd, "dateCreated": p['year'], "genre": catn, "image": f"{SITE}/{og_for(s)}",
-             "creator": {"@id": SITE + "/#alex"}, "url": purl, "inLanguage": CUR},
+             "creator": {"@type": "Person", "@id": SITE + "/#alex", "name": "Alex Izquierdo", "alternateName": "Mr. Izquierdo", "url": SITE + "/"}, "url": purl, "inLanguage": CUR},
             {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Mr. Izquierdo", "item": SITE + BASE},
               {"@type": "ListItem", "position": 2, "name": ui('dock_home2'), "item": SITE + BASE + "portfolio.html"},
               {"@type": "ListItem", "position": 3, "name": p['name'], "item": purl}]})), og=og_for(s))
         h += f'''<body data-page="project" data-slug="{s}" data-root="/">
-{shell(1)}<aside class="side" id="side"><h1 class="pn">{E(p['name'])}</h1>{meta}<a class="infobtn" href="#info" id="infobtn"><span data-i="info">{ui('info')}</span>↓</a></aside>
+{shell(1, f'proyectos/{s}.html')}<aside class="side" id="side"><h1 class="pn">{E(p['name'])}<span class="sr">{colon}{E(st)}</span></h1>{meta}<a class="infobtn" href="#info" id="infobtn"><span data-i="info">{ui('info')}</span>↓</a></aside>
 <main class="proj" id="main">
-<section class="screen1" id="s1"><div class="car" id="car"><div class="track" id="track"></div></div>
+<section class="screen1" id="s1"><div class="car" id="car"><div class="track" id="track">{tiles(p)}</div></div>
 <div class="mbar"><span class="mn">{E(p['name'])}</span><span data-f="year">{p['year']}</span><a href="#info" id="infobtn2"><span data-i="info">{ui('info')}</span>↓</a></div>
 <div class="arrows"><a href="{BASE}proyectos/{prev}.html" rel="prev" data-i-aria="prev" aria-label="{E(ui('prev'))}" data-cur="click2"><svg viewBox="0 0 32 24"><path d="M30 12H3M12 2.5 2.5 12 12 21.5" fill="none" stroke="currentColor" stroke-width="2"/></svg></a><a href="{BASE}proyectos/{nxt}.html" rel="next" data-i-aria="next" aria-label="{E(ui('next'))}"><svg viewBox="0 0 32 24"><path d="M2 12h27M20 2.5 29.5 12 20 21.5" fill="none" stroke="currentColor" stroke-width="2"/></svg></a></div></section>
 <div class="ghost fx" id="ghostm" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26"><path d="M3 2.5v17l4.6-4.3 3.2 7.2 2.8-1.2-3.1-7h6.3z"/></svg><span data-i="more">{ui('more')}</span></div>
@@ -220,12 +294,12 @@ h += f'''<body data-page="nf" data-root="/">
 w('404.html', h)
 
 # ---- SEO / varios
-pages = ['', 'portfolio.html', 'sobre-mi.html', 'contacto.html'] + [f"proyectos/{p['slug']}.html" for p in PROJECTS]
+pages = ['', 'portfolio.html', 'sobre-mi.html'] + list(SERVICE_PAGE.values()) + ['contacto.html'] + [f"proyectos/{p['slug']}.html" for p in PROJECTS]
 def alts(pg): return ''.join(f'<xhtml:link rel="alternate" hreflang="{l}" href="{SITE}{base_of(l)}{pg}"/>' for l in L) + f'<xhtml:link rel="alternate" hreflang="x-default" href="{SITE}/{pg}"/>'
 sm = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n'
 for l in L:
     for pg in pages:
-        pr = '1.0' if pg == '' and l == 'es' else '0.8' if pg in ('', 'portfolio.html', 'sobre-mi.html') else '0.7'
+        pr = '1.0' if pg == '' and l == 'es' else '0.8' if pg in ('', 'portfolio.html', 'sobre-mi.html', *SERVICE_PAGE.values()) else '0.7'
         sm += f'<url><loc>{SITE}{base_of(l)}{pg}</loc><lastmod>{TODAY}</lastmod><changefreq>monthly</changefreq><priority>{pr}</priority>{alts(pg)}</url>\n'
 w('sitemap.xml', sm + '</urlset>\n')
 bots = ['GPTBot', 'OAI-SearchBot', 'ChatGPT-User', 'ClaudeBot', 'Claude-User', 'Claude-SearchBot', 'PerplexityBot', 'Google-Extended', 'Applebot-Extended', 'CCBot', 'Bytespider']
@@ -244,7 +318,7 @@ Construye marcas sin competir por precio: branding, rebranding, campañas de com
 - [Contacto]({SITE}/contacto.html): {MAIL} · +34 648 74 97 85 · {INSTA}
 
 ## Servicios
-''' + ''.join(f"- {UI['s_'+k]['es']}: {UI['s_'+k+'_d']['es']} Ejemplo: {SITE}/proyectos/{sl}.html\n" for k, sl in SERVICES) + '''
+''' + ''.join(f"- {UI['s_'+k]['es']}: {UI['s_'+k+'_d']['es']} Más: {SITE}/{SERVICE_PAGE[k]} Ejemplo: {SITE}/proyectos/{sl}.html\n" for k, sl in SERVICES) + '''
 ## Proyectos
 ''' + ''.join(f"- [{p['name']}]({SITE}/proyectos/{p['slug']}.html) ({p['year']}, {CAT[p['cat']]['es']}): {p['desc']['es']}\n" for p in PROJECTS) + f'''
 ## Idiomas

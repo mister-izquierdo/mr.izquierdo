@@ -19,14 +19,20 @@
   function loadCover(card) {
     var kind = mobile ? 'vertical' : 'horizontal', s = card.dataset.s, base = '/assets/proyectos/' + s + '/rectangulo-' + kind;
     if (!late && cards.indexOf(card) > 5) return; /* las 3 últimas portadas se piden algo después */
-    if (card.dataset.kind === kind) return; card.dataset.kind = kind; card.classList.remove('has');
-    var old = card.querySelector('img,video'), el, vid = COV[s] && COV[s][kind];
+    if (card.dataset.kind === kind) return; card.dataset.kind = kind;
+    var old = card.querySelector('picture,video,img'), el, vid = COV[s] && COV[s][kind], pim = old.tagName === 'PICTURE' && old.querySelector('img');
+    if (pim && !(vid && !safari)) { /* el navegador elige solo la versión de PC o móvil */
+      var ok = function () { card.classList.add('has'); };
+      if (pim.complete && pim.naturalWidth) ok(); else pim.addEventListener('load', ok, { once: true });
+      return;
+    }
+    card.classList.remove('has');
     if (vid && !safari) {
       el = doc.createElement('video'); el.muted = true; el.loop = true; el.autoplay = true; el.playsInline = true; el.setAttribute('aria-hidden', 'true');
       el.addEventListener('loadeddata', function () { card.classList.add('has'); }); el.src = base.replace(/rectangulo-.*/, '') + vid;
       old.replaceWith(el); var pr = el.play(); pr && pr.catch && pr.catch(function () {}); return;
     }
-    el = doc.createElement('img'); el.alt = old.alt || ''; el.decoding = 'async'; el.draggable = false; var n = 0;
+    el = doc.createElement('img'); el.alt = (pim || old).alt || ''; el.decoding = 'async'; el.draggable = false; var n = 0;
     el.onerror = function () { n++; if (n < EXT.length) el.src = base + '.' + EXT[n]; else { el.removeAttribute('src'); el.onerror = null; } };
     el.onload = function () { card.classList.add('has'); };
     old.replaceWith(el); el.src = base + '.' + EXT[0];
