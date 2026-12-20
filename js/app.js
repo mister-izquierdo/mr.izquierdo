@@ -171,6 +171,12 @@
     if (u.pathname === location.pathname && u.hash) return false;
     return /\.html$|\/$/.test(u.pathname);
   }
+  /* correo: en ordenador abre Gmail con la dirección puesta; en móvil, la app de correo del teléfono */
+  doc.addEventListener('click', function (e) {
+    var m = e.target.closest && e.target.closest('a[data-mail]');
+    if (!m || !matchMedia('(pointer: coarse)').matches) return;
+    e.preventDefault(); location.href = 'mailto:' + m.getAttribute('data-mail');
+  });
   doc.addEventListener('click', function (e) {
     if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button) return;
     var a = e.target.closest && e.target.closest('a');

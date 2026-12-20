@@ -3,6 +3,8 @@
 # Uso:  python herramientas/build.py
 import json, os, html, re, datetime, hashlib
 from data import *
+# el correo abre un mensaje nuevo en Gmail con la dirección ya puesta (en móvil, app.js usa la app de correo)
+GMAIL = 'https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=' + MAIL
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 E = html.escape
 TODAY = datetime.date.today().isoformat()
@@ -118,8 +120,8 @@ def scripts(more=()):
     return f'<script src="{ver("js/data.js")}"></script>\n<script src="{ver("js/app.js")}" defer></script>\n<script src="{ver("js/sound.js")}" defer></script>\n' + ''.join(f'<script src="{ver(f"js/{m}.js")}" data-pg="{m}" defer></script>\n' for m in more)
 def foot():
     return f'''<footer class="foot" id="foot"><div class="fbig" id="fbig" data-cur="me" aria-hidden="true">Izquierdo</div>
-<div class="flinks"><a href="https://wa.me/{PHONE[1:]}" target="_blank" rel="noopener">Whatsapp<i>↗</i></a><a href="{INSTA}" target="_blank" rel="noopener">Instagram<i>↗</i></a><a href="{TIKTOK}" target="_blank" rel="noopener">TikTok<i>↗</i></a><a href="mailto:{MAIL}">E-mail<i>↗</i></a></div>
-<div class="fcols"><div><h2 data-i="f_h1">{ui('f_h1')}</h2><p data-ih="f_1">{ui('f_1')}</p></div><div><h2 data-i="f_h2">{ui('f_h2')}</h2><p data-ih="f_2">{ui('f_2')}</p></div><div><h2 data-i="f_h3">{ui('f_h3')}</h2><p><a href="mailto:{MAIL}">{MAIL}</a><br><a href="tel:{PHONE}">+34 648 74 97 85</a><br><a href="{INSTA}" target="_blank" rel="noopener">Instagram</a></p></div><div><h2 data-i="f_h4">{ui('f_h4')}</h2><p data-ih="f_4">{ui('f_4')}</p></div></div></footer>
+<div class="flinks"><a href="https://wa.me/{PHONE[1:]}" target="_blank" rel="noopener">Whatsapp<i>↗</i></a><a href="{INSTA}" target="_blank" rel="noopener">Instagram<i>↗</i></a><a href="{TIKTOK}" target="_blank" rel="noopener">TikTok<i>↗</i></a><a href="{GMAIL}" target="_blank" rel="noopener" data-mail="{MAIL}">E-mail<i>↗</i></a></div>
+<div class="fcols"><div><h2 data-i="f_h1">{ui('f_h1')}</h2><p data-ih="f_1">{ui('f_1')}</p></div><div><h2 data-i="f_h2">{ui('f_h2')}</h2><p data-ih="f_2">{ui('f_2')}</p></div><div><h2 data-i="f_h3">{ui('f_h3')}</h2><p><a href="{GMAIL}" target="_blank" rel="noopener" data-mail="{MAIL}">{MAIL}</a><br><a href="tel:{PHONE}">+34 648 74 97 85</a><br><a href="{INSTA}" target="_blank" rel="noopener">Instagram</a></p></div><div><h2 data-i="f_h4">{ui('f_h4')}</h2><p data-ih="f_4">{ui('f_4')}</p></div></div></footer>
 '''
 def person():
     return {"@type": "Person", "@id": SITE + "/#alex", "name": "Alex Izquierdo", "alternateName": "Mr. Izquierdo", "jobTitle": JOB[CUR],
@@ -251,7 +253,7 @@ def gen_lang(l):
 {shell(3, 'contacto.html')}<main class="contact" id="main"><h1 class="sr">{ui('dock_contact')} · Mr. Izquierdo</h1>
 <div class="tel" aria-hidden="true"><video id="telv" autoplay muted loop playsinline preload="auto" disablepictureinpicture tabindex="-1"><source src="/assets/tel.webm" type="video/webm"></video></div>
 <div class="cb"><p class="lab" data-i="c_call">{ui('c_call')}</p><button class="big" id="phoneBtn" type="button" aria-haspopup="dialog">{PHONE_TXT}</button></div>
-<div class="cb"><p class="lab" data-i="c_write">{ui('c_write')}</p><a class="big" href="mailto:{MAIL}">{MAIL}</a></div>
+<div class="cb"><p class="lab" data-i="c_write">{ui('c_write')}</p><a class="big" href="{GMAIL}" target="_blank" rel="noopener" data-mail="{MAIL}">{MAIL}</a></div>
 <div class="pop" id="pop" role="dialog" aria-modal="true" hidden><div class="pop-in"><a class="pill" href="https://wa.me/{PHONE[1:]}" target="_blank" rel="noopener" data-i="c_wa">{ui('c_wa')}</a><a class="pill" href="tel:{PHONE}" data-i="c_tel">{ui('c_tel')}</a><button class="pill ghostb" type="button" id="popx" data-i="c_close">{ui('c_close')}</button></div></div>
 </main>
 {scripts(['contact'])}</body></html>
