@@ -118,9 +118,12 @@ def shell(idx, path=''):
 '''
 def scripts(more=()):
     return f'<script src="{ver("js/data.js")}"></script>\n<script src="{ver("js/app.js")}" defer></script>\n<script src="{ver("js/sound.js")}" defer></script>\n' + ''.join(f'<script src="{ver(f"js/{m}.js")}" data-pg="{m}" defer></script>\n' for m in more)
+ARW = '<i aria-hidden="true"><svg viewBox="0 0 10 10"><path d="M.8 9.2 9.2.8M2.4.8h6.8v6.8"/></svg></i>'
 def foot():
-    return f'''<footer class="foot" id="foot"><div class="fbig" id="fbig" data-cur="me" aria-hidden="true">Izquierdo</div>
-<div class="flinks"><a href="https://wa.me/{PHONE[1:]}" target="_blank" rel="noopener">Whatsapp<i>↗</i></a><a href="{INSTA}" target="_blank" rel="noopener">Instagram<i>↗</i></a><a href="{TIKTOK}" target="_blank" rel="noopener">TikTok<i>↗</i></a><a href="{GMAIL}" target="_blank" rel="noopener" data-mail="{MAIL}">E-mail<i>↗</i></a></div>
+    # pastillas de servicios sobre el nombre: textos en data.py (fp_*), posición en style.css (.fp-*)
+    pills = ''.join(f'<a class="fp fp-{k}" href="{BASE}{SERVICE_PAGE[k]}" data-cur="click"><span data-i="fp_{k}">{ui("fp_" + k)}</span>{ARW}</a>' for k in ('brand', 'rrss', 'camp', 'web'))
+    return f'''<footer class="foot" id="foot"><div class="fhead"><div class="fbig" id="fbig" data-cur="me" aria-hidden="true">Izquierdo</div><nav class="fps" data-i-aria="f_h2" aria-label="{E(ui('f_h2'))}">{pills}</nav></div>
+<div class="flinks"><a href="https://wa.me/{PHONE[1:]}" target="_blank" rel="noopener">Whatsapp{ARW}</a><a href="{INSTA}" target="_blank" rel="noopener">Instagram{ARW}</a><a href="{TIKTOK}" target="_blank" rel="noopener">TikTok{ARW}</a><a href="{GMAIL}" target="_blank" rel="noopener" data-mail="{MAIL}">E-mail{ARW}</a></div>
 <div class="fcols"><div><h2 data-i="f_h1">{ui('f_h1')}</h2><p data-ih="f_1">{ui('f_1')}</p></div><div><h2 data-i="f_h2">{ui('f_h2')}</h2><p data-ih="f_2">{ui('f_2')}</p></div><div><h2 data-i="f_h3">{ui('f_h3')}</h2><p><a href="{GMAIL}" target="_blank" rel="noopener" data-mail="{MAIL}">{MAIL}</a><br><a href="tel:{PHONE}">+34 648 74 97 85</a><br><a href="{INSTA}" target="_blank" rel="noopener">Instagram</a></p></div><div><h2 data-i="f_h4">{ui('f_h4')}</h2><p data-ih="f_4">{ui('f_4')}</p></div></div></footer>
 '''
 def person():

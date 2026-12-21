@@ -123,9 +123,9 @@
     __on(window, 'scroll', req, { passive: true }); __on(window, 'resize', req); req();
     var fb = $('#fbig');
     var fit = function () {
-      fb.style.fontSize = '100px'; fb.style.display = 'inline-block';
+      var hd = fb.parentNode; hd.style.fontSize = '100px'; fb.style.display = 'inline-block';
       var avail = foot.clientWidth - (parseFloat(getComputedStyle(foot).paddingLeft) * 2);
-      fb.style.fontSize = (100 * avail / fb.offsetWidth * 1.02) + 'px'; fb.style.display = '';
+      hd.style.fontSize = (100 * avail / fb.offsetWidth * 1.018) + 'px'; fb.style.display = '';
     };
     (doc.fonts && doc.fonts.ready ? doc.fonts.ready : Promise.resolve()).then(fit); __on(window, 'resize', fit);
   }
