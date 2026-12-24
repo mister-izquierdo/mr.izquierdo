@@ -17,6 +17,7 @@ UI = {
  'snd': t('Música', 'Music', 'Musique', '音乐'),
  'click': t('Click aquí', 'Click here', 'Clique ici', '点击这里'),
  'see_web': t('Mira la web aquí', 'See the website here', 'Regarde le site ici', '点这里看网站'),
+ 'see_more': t('Ver más?', 'See more?', 'Voir plus ?', '查看更多？'),
  'more': t('Más proyectos?', 'More projects?', 'Plus de projets ?', '更多项目？'),
  'p_name': t('Proyecto', 'Project', 'Projet', '项目'),
  'p_cat': t('Categoría', 'Category', 'Catégorie', '类别'),

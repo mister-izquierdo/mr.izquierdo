@@ -57,9 +57,13 @@ def alt_of(p, f, n):
     a = ALTS.get(p['slug'], {}).get(f)
     return a[CUR] if a else f"{p['name']}: {CAT[p['cat']][CUR]}, {ui('p_img')} {n}"
 def weblink(slug):
-    # enlace grande a la web de un proyecto, con un cursor que se acerca y lo pulsa (animación en style.css, .wl)
+    # enlace grande a la web de un proyecto, con un cursor que se acerca y lo pulsa (js/weblink.js y .wl en style.css)
     u = WEB_LINK[slug]; tx = ui('see_web'); dom = re.sub(r'^https?://|/$', '', u)
-    return f'''<div class="wl"><div class="wlb"><a class="wla" href="{u}" target="_blank" rel="noopener" aria-label="{E(tx)}: {dom}" data-cur="click" data-cur-text="{E(tx)}"><span>{dom}</span>{ARW}</a><div class="wlc" aria-hidden="true"><b></b><svg viewBox="0 0 24 24"><path d="M3 2.5v17l4.6-4.3 3.2 7.2 2.8-1.2-3.1-7h6.3z"/></svg><span>{E(tx)}</span></div></div></div>'''
+    return f'''<div class="wl"><div class="wlt"><div class="wlb"><a class="wla" href="{u}" target="_blank" rel="noopener" draggable="false" aria-label="{E(tx)}: {dom}" data-cur="click" data-cur-text="{E(tx)}"><span>{dom}</span>{ARW}</a></div></div><div class="wlc" aria-hidden="true"><b></b><svg viewBox="0 0 24 24"><path d="M3 2.5v17l4.6-4.3 3.2 7.2 2.8-1.2-3.1-7h6.3z"/></svg><span>{E(tx)}</span></div></div>'''
+def desc_link(p):
+    # "Ver más? vozcaballa.com" al final de la descripción, en los proyectos que tienen web
+    u = WEB_LINK.get(p['slug'])
+    return f'<p class="dweb"><span data-i="see_more">{ui("see_more")}</span> <a href="{u}" target="_blank" rel="noopener" data-cur="click">{re.sub(r"^https?://|/$", "", u)}<i>↗</i></a></p>' if u else ''
 def tiles(p):
     if p['slug'] in WEB_LINK: return weblink(p['slug'])
     o = ''; n = 0
@@ -198,7 +202,7 @@ def service_page(key):
 <section class="s smore"><h2 class="stt">{ui('s_more')}</h2><p class="spills">{more}</p></section>
 <section class="s s4"><nav class="alinks"><a href="{BASE}contacto.html"><span data-i="a_write">{ui('a_write')}</span><i>↗</i></a><a href="{BASE}portfolio.html"><span data-i="a_proj">{ui('a_proj')}</span><i>↗</i></a></nav></section>
 </div></main>
-{foot()}{scripts(['about'])}</body></html>
+{foot()}{scripts(['about'] + (['weblink'] if 'link' in S else []))}</body></html>
 '''
     w(out(pg), h)
 
@@ -291,11 +295,11 @@ def gen_lang(l):
 <div class="mbar"><span class="mn">{E(p['name'])}</span><span data-f="year">{p['year']}</span><a href="#info" id="infobtn2"><span data-i="info">{ui('info')}</span>↓</a></div>
 <div class="arrows"><a href="{BASE}proyectos/{prev}.html" rel="prev" data-i-aria="prev" aria-label="{E(ui('prev'))}" data-cur="click2"><svg viewBox="0 0 32 24"><path d="M30 12H3M12 2.5 2.5 12 12 21.5" fill="none" stroke="currentColor" stroke-width="2"/></svg></a><a href="{BASE}proyectos/{nxt}.html" rel="next" data-i-aria="next" aria-label="{E(ui('next'))}"><svg viewBox="0 0 32 24"><path d="M2 12h27M20 2.5 29.5 12 20 21.5" fill="none" stroke="currentColor" stroke-width="2"/></svg></a></div></section>
 <div class="ghost fx" id="ghostm" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26"><path d="M3 2.5v17l4.6-4.3 3.2 7.2 2.8-1.2-3.1-7h6.3z"/></svg><span data-i="more">{ui('more')}</span></div>
-<section class="info" id="info"><div class="mhead"><h2 class="mt">{E(p['name'])}</h2>{meta}</div><p class="desc" data-f="desc">{E(dd)}</p></section>
+<section class="info" id="info"><div class="mhead"><h2 class="mt">{E(p['name'])}</h2>{meta}</div><p class="desc" data-f="desc">{E(dd)}</p>{desc_link(p)}</section>
 </main>
 {foot()}<script src="{ver('js/slides.js')}" data-pg="slides"></script>
 <script src="{ver('js/media.js')}" data-pg="media"></script>
-{scripts(['project'])}</body></html>
+{scripts(['project'] + (['weblink'] if s in WEB_LINK else []))}</body></html>
 '''
         w(out(f'proyectos/{s}.html'), h)
 
