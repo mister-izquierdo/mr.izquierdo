@@ -12,11 +12,6 @@
 
   /* utilidades para los scripts de cada página: todo lo registrado aquí se limpia al cambiar de página */
   window.__on = function (t, ev, fn, o) { t.addEventListener(ev, fn, o); cleanups.push(function () { t.removeEventListener(ev, fn, o); }); };
-  /* web en vivo: si no responde en 3 s (caída, o dirección bloqueada por la operadora) se usa la copia de esta misma web */
-  window.__live = function (url) {
-    var copia = { 'https://vozcaballa.com/': '/voz-caballa/' }[url], ac = new AbortController(), t = setTimeout(function () { ac.abort(); }, 3000);
-    return fetch(url, { mode: 'no-cors', credentials: 'omit', referrerPolicy: 'no-referrer', signal: ac.signal }).then(function () { clearTimeout(t); return url; }, function (e) { clearTimeout(t); if (copia) return copia; throw e; });
-  };
   window.__cleanup = function (fn) { cleanups.push(fn); };
   function runCleanups() { var c = cleanups; cleanups = []; c.forEach(function (f) { try { f(); } catch (e) {} }); }
 

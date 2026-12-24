@@ -47,7 +47,7 @@ w('js/data.js', '/* Generado por herramientas/build.py a partir de data.py. No e
 def rd(p): return open(os.path.join(ROOT, p), encoding='utf-8').read()
 SLIDES = {}
 for _s, _l in re.findall(r"'([\w-]+)':\s*\[(.*?)\]", rd('js/slides.js').split('window.SLIDES', 1)[1].split('window.COVERS', 1)[0], re.S):
-    SLIDES[_s] = [] if 'iframe' in _l else re.findall(r"'([^']+)'", _l)
+    SLIDES[_s] = re.findall(r"'([^']+)'", _l)
 MEDIA = json.loads(re.search(r'window\.MEDIA=(.*);', rd('js/media.js')).group(1))
 def cover(s, kind):
     for e in ('webp', 'jpg', 'png'):
@@ -56,7 +56,12 @@ def cover(s, kind):
 def alt_of(p, f, n):
     a = ALTS.get(p['slug'], {}).get(f)
     return a[CUR] if a else f"{p['name']}: {CAT[p['cat']][CUR]}, {ui('p_img')} {n}"
+def weblink(slug):
+    # enlace grande a la web de un proyecto, con un cursor que se acerca y lo pulsa (animación en style.css, .wl)
+    u = WEB_LINK[slug]; tx = ui('see_web'); dom = re.sub(r'^https?://|/$', '', u)
+    return f'''<div class="wl"><div class="wlb"><a class="wla" href="{u}" target="_blank" rel="noopener" aria-label="{E(tx)}: {dom}" data-cur="click" data-cur-text="{E(tx)}"><span>{dom}</span>{ARW}</a><div class="wlc" aria-hidden="true"><b></b><svg viewBox="0 0 24 24"><path d="M3 2.5v17l4.6-4.3 3.2 7.2 2.8-1.2-3.1-7h6.3z"/></svg><span>{E(tx)}</span></div></div></div>'''
 def tiles(p):
+    if p['slug'] in WEB_LINK: return weblink(p['slug'])
     o = ''; n = 0
     for f in SLIDES.get(p['slug'], []):
         d = MEDIA.get(p['slug'], {}).get(f); src = f"/assets/proyectos/{p['slug']}/{f}"
@@ -159,13 +164,13 @@ def ab(k): return mk(ui(k))
 def service_page(key):
     """Página de un servicio. Textos en data.py -> SERVICE_DATA (BRAND, WEB, RRSS, CAMP)."""
     S = SERVICE_DATA[key]; pg = SERVICE_PAGE[key]; b = lambda k: S[k][CUR]; by = {p['slug']: p for p in PROJECTS}; url = f'{SITE}{BASE}{pg}'
-    if 'video' in S:   # vídeo de un proyecto; el primer fotograma está en assets/posters/<proyecto>.webp
+    if 'link' in S: media = weblink(S['link'])
+    elif 'video' in S:   # vídeo de un proyecto; el primer fotograma está en assets/posters/<proyecto>.webp
         vsl, vfn = S['video']; ialt = ''
         media = f'<video autoplay muted loop playsinline preload="auto" poster="/assets/posters/{vsl}.webp" aria-hidden="true" tabindex="-1" disablepictureinpicture><source src="/assets/proyectos/{vsl}/{vfn}" type="video/mp4"></video>'
     else:
         isl, ifn = S['img']; iw, ih = MEDIA.get(isl, {}).get(ifn) or (2200, 1361); ialt = S['alt'][CUR] if 'alt' in S else ALTS[isl][ifn][CUR]
         media = f'<img src="/assets/proyectos/{isl}/{ifn}" alt="{E(ialt)}" width="{iw}" height="{ih}" fetchpriority="high" decoding="async" draggable="false">'
-    live = f' data-live="{S["live"]}" data-title="{E(ialt)}"' if 'live' in S else ''
     more = ''.join(f'<a class="spill" href="{BASE}{SERVICE_PAGE[k]}" data-cur="click"><span>{E(ui("s_" + k))}</span><i>↗</i></a>' for k, _ in SERVICES if k != key)
     items = ''
     for ti, tx, sl in S['items']:
@@ -181,7 +186,7 @@ def service_page(key):
         {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Mr. Izquierdo", "item": SITE + BASE}, {"@type": "ListItem", "position": 2, "name": ui('s_title'), "item": SITE + BASE + "sobre-mi.html"}, {"@type": "ListItem", "position": 3, "name": ui("s_" + key), "item": url}]})))
     h += f'''<body data-page="service" data-root="/">
 {shell(2, pg)}<main class="about" id="main">
-<div class="vid{' ' + S['cls'] if S.get('cls') else ''}"{live}>{media}</div>
+<div class="vid{' ' + S['cls'] if S.get('cls') else ''}">{media}</div>
 <div class="txt">
 <section class="s"><h1 class="stt">{b('h1')}</h1><p class="big" data-sel>{mk(b('p1'))}</p></section>
 <section class="s s3b"><h2 class="stt">{b('inc')}</h2><div class="sgrid">

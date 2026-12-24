@@ -20,7 +20,6 @@
   function tile(s) {
     var t = doc.createElement('div'); t.className = 'tile';
     if (!s) return t;
-    if (s.iframe) { t.className = 'tile fr'; var f = doc.createElement('iframe'); __live(s.iframe).catch(function () { return s.iframe; }).then(function (u) { f.src = u; }); f.title = slug; f.referrerPolicy = 'no-referrer'; t.appendChild(f); return t; }
     var dm = MED[s];
     if (/\.(mp4|webm)$/i.test(s)) { var v = doc.createElement('video'); v.src = base + s; v.muted = true; v.defaultMuted = true; v.setAttribute('muted', ''); v.loop = true; v.playsInline = true; v.setAttribute('aria-hidden', 'true'); v.preload = 'none'; t.appendChild(v); if (dm) { v.width = dm[0]; v.height = dm[1]; t.style.aspectRatio = dm[0] + '/' + dm[1]; t.dataset.k = 1; } else t.style.aspectRatio = 'auto'; return t; }
     var i = doc.createElement('img'); i.src = base + s; nImg++; i.alt = altOf(nImg); i.decoding = 'async'; i.draggable = false; i.loading = nImg > 3 ? 'lazy' : 'eager'; t.appendChild(i);
@@ -28,8 +27,10 @@
     return t;
   }
   var items = list.length ? list : [0, 0, 0, 0, 0, 0];
-  var full = items.length === 1 && items[0] && items[0].iframe; if (full) car.classList.add('full');
+  var full = !!track.querySelector('.wl'); if (full)   /* enlace a la web en vez de carrusel */
+    car.classList.add('full');
   function build() {
+    if (full) return;
     /* build.py ya deja las imágenes en el HTML; si no coinciden con slides.js (p. ej. falta ejecutar build.py) se crean aquí */
     var pre = [].slice.call(track.children), same = pre.length === items.length && items.every(function (s, i) { return pre[i].dataset.m === s; });
     if (!same) {
@@ -51,9 +52,7 @@
   function clones() {
     [].slice.call(track.querySelectorAll('[data-c]')).forEach(function (e) { e.remove(); });
     var originals = [].slice.call(track.children), need = Math.ceil((car.clientWidth * 2) / Math.max(1, setW)) + 1;
-    /* un único iframe: no se duplica (si es el único elemento, se mueve solo si hay más de uno) */
-    if (items.length === 1 && items[0] && items[0].iframe) { setW = 0; return; }
-    for (var k = 0; k < need; k++) originals.forEach(function (o) { var c = o.cloneNode(true); c.dataset.c = 1; c.setAttribute('aria-hidden', 'true'); if (c.querySelector('iframe')) c.querySelector('iframe').remove(); track.appendChild(c); });
+    for (var k = 0; k < need; k++) originals.forEach(function (o) { var c = o.cloneNode(true); c.dataset.c = 1; c.setAttribute('aria-hidden', 'true'); track.appendChild(c); });
   }
   function set() { track.style.transform = 'translate3d(' + x.toFixed(2) + 'px,0,0)'; }
   function wrap() { if (setW > 0) { x = ((x % setW) - setW) % setW; if (x > 0) x -= setW; } }
@@ -75,7 +74,6 @@
 
   car.addEventListener('pointerdown', function (e) {
     if (full) return;
-    if (e.target.closest('iframe') && e.pointerType === 'mouse' && false) return;
     drag = true; vx = 0; lastX = e.clientX; lastT = performance.now(); car.classList.add('drag');
     try { car.setPointerCapture(e.pointerId); } catch (_) {}
   });
@@ -86,7 +84,7 @@
   });
   function up() { if (!drag) return; drag = false; car.classList.remove('drag'); vx = Math.max(-2500, Math.min(2500, vx)); start(); }
   car.addEventListener('pointerup', up); car.addEventListener('pointercancel', up);
-  __on(window, 'resize', function () { measure(function () { clones(); watch(); }); });
+  __on(window, 'resize', function () { if (!full) measure(function () { clones(); watch(); }); });
   build(); start();
 
   /* ---- scroll: carrusel <-> info ---- */
@@ -115,7 +113,7 @@
 
   /* ---- "¿Más proyectos?": cursor fantasma que hace click en el icono de proyectos del dock ---- */
   var gm = doc.getElementById('ghostm'), mr = doc.querySelector('#dock a[data-cur=proj]');
-  if (gm && mr && !reduce) {
+  if (gm && mr && !reduce && !full) {
     var gT = 4.4, gc = 0, gLast = performance.now(), gIn = performance.now() - 1200, gRaf = 0, gPress = false, gO = -1;
     var inp = function () { gIn = performance.now(); };
     ['pointermove', 'pointerdown', 'wheel', 'touchstart', 'keydown'].forEach(function (ev) { __on(window, ev, inp, { passive: true }); });

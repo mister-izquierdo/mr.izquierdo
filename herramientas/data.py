@@ -16,6 +16,7 @@ UI = {
  'me': t('Yo', 'Me', 'Moi', '我'),
  'snd': t('Música', 'Music', 'Musique', '音乐'),
  'click': t('Click aquí', 'Click here', 'Clique ici', '点击这里'),
+ 'see_web': t('Mira la web aquí', 'See the website here', 'Regarde le site ici', '点这里看网站'),
  'more': t('Más proyectos?', 'More projects?', 'Plus de projets ?', '更多项目？'),
  'p_name': t('Proyecto', 'Project', 'Projet', '项目'),
  'p_cat': t('Categoría', 'Category', 'Catégorie', '类别'),
@@ -396,11 +397,11 @@ BRAND = {
 _PJ = BRAND['pj']; _FQ = BRAND['fq']; _INC = BRAND['inc']; _F_PLACE = BRAND['faq'][2]
 BRAND.update(img=('borras', '1.webp'), type='Branding')
 
+# proyectos que se enseñan con un enlace animado a su web (sin iframe): proyecto -> dirección
+WEB_LINK = {'voz-caballa': 'https://vozcaballa.com/'}
 WEB = {
- 'live': 'https://vozcaballa.com/',   # web en vivo, se puede usar dentro de la página
- 'img': ('voz-caballa', 'rectangulo-horizontal.webp'), 'cls': 'fit',   # respaldo: solo se ve si la web no responde
+ 'link': 'voz-caballa',   # enlace animado a la web de ese proyecto (dirección en WEB_LINK)
  'type': 'Web design',
- 'alt': t('Web de Voz Caballa, interactiva', 'Voz Caballa website, interactive', 'Site de Voz Caballa, interactif', 'Voz Caballa 网站（可交互）'),
  'm': t('Diseño web en Madrid para negocios | Mr. Izquierdo', 'Web design in Madrid for businesses | Mr. Izquierdo', 'Design web à Madrid pour entreprises | Mr. Izquierdo', '马德里企业网页设计 | Mr. Izquierdo'),
  'd': t('Diseño web en Madrid para negocios: webs a medida, rápidas y pensadas para móvil que explican qué haces en cinco segundos. Sin plantillas con prisa.',
         'Web design in Madrid for businesses: custom, fast, mobile-first websites that explain what you do in five seconds. No rushed templates.',

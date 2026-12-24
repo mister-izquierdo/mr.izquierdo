@@ -1,12 +1,20 @@
-/* Banda sonora: bucle con fundido entre repeticiones, continúa entre páginas y botón de silencio */
+/* Banda sonora: cada visita empieza en silencio y no se descarga nada hasta pulsar el botón. Al silenciar se para y se suelta el audio;
+   al volver a activarla sigue donde estaba. Bucle con fundido entre repeticiones; continúa entre páginas. */
 (function () {
   'use strict';
   var SRC = new URL((document.body.dataset.root || '') + 'assets/audio/soundtrack.mp3', location.href).href, VOL = .2, FADE = 4;
-  var els = [], cur = 0, fades = [0, 0], master = 0, target = 1, started = false, crossing = false, last = 0, saveT = 0, muted = false, raf = 0;
-  try { muted = localStorage.getItem('snd') === 'off'; } catch (e) {}
-  if (muted) target = 0;
+  var els = [], cur = 0, fades = [0, 0], master = 0, target = 1, started = false, crossing = false, last = 0, saveT = 0, muted = true, raf = 0;
   var SS = null; try { SS = sessionStorage; } catch (e) {}
-  function mk() { var a = new Audio(SRC); a.preload = 'auto'; a.volume = 0; return a; }
+  try { muted = SS.getItem('izq_snd') !== 'on'; } catch (e) {}   /* solo se recuerda dentro de la visita */
+  if (muted) target = 0;
+  function mk(pre) { var a = new Audio(); a.preload = pre; a.src = SRC; a.volume = 0; return a; }
+  function save() { if (SS && els[cur] && els[cur].currentTime) try { SS.setItem('izq_snd_t', String(els[cur].currentTime)); } catch (e) {} }
+  /* para del todo: guarda por dónde iba, corta la descarga y libera la memoria */
+  function release() {
+    save(); cancelAnimationFrame(raf); raf = 0;
+    els.forEach(function (a) { a.pause(); a.removeAttribute('src'); a.load(); });
+    els = []; started = false; crossing = false; cur = 0; fades = [0, 0]; master = 0;
+  }
   function loop(now) {
     var dt = Math.min(.1, (now - last) / 1000 || .016); last = now;
     master += (target - master) * (1 - Math.exp(-dt / (target ? .35 : .09)));   /* silenciar casi inmediato (~.3 s); activar con subida suave */
@@ -22,17 +30,17 @@
     }
     els[0].volume = Math.max(0, Math.min(1, VOL * master * fades[0])); els[1].volume = Math.max(0, Math.min(1, VOL * master * fades[1]));
     if (SS && now - saveT > 600) { saveT = now; try { SS.setItem('izq_snd_t', String(els[cur].currentTime)); } catch (e) {} }
-    if (muted && master < .003) { els[0].pause(); els[1].pause(); raf = 0; return; }
+    if (muted && master < .003) { release(); return; }
     raf = requestAnimationFrame(loop);
   }
   function start() {
     if (started) { resume(); return; }
-    started = true; els = [mk(), mk()];
+    started = true; els = [mk('auto'), mk('none')];
     var c = els[0], saved = parseFloat(SS && SS.getItem('izq_snd_t')) || 0;
     c.addEventListener('loadedmetadata', function () { if (saved > 0 && saved < c.duration - FADE - 1) c.currentTime = saved; });
     var p = c.play();
     var go = function () { raf = requestAnimationFrame(function (n) { last = n; loop(n); }); };
-    if (p && p.then) p.then(go, function () { started = false; els = []; arm(); }); else go();
+    if (p && p.then) p.then(function () { if (els[0] === c) go(); }, function () { if (els[0] !== c) return; release(); arm(); }); else go();
   }
   function resume() {
     if (!els.length) return;
@@ -48,7 +56,7 @@
     if (!started) return;
     if (document.hidden) { els[0].pause(); els[1].pause(); } else if (!muted) resume();
   });
-  addEventListener('pagehide', function () { if (SS && els[cur]) try { SS.setItem('izq_snd_t', String(els[cur].currentTime)); } catch (e) {} });
+  addEventListener('pagehide', save);
 
   /* botón de música en la cabecera (junto a ES / EN) */
   var box = document.getElementById('langs');
@@ -58,12 +66,12 @@
     var lab = function () { b.setAttribute('aria-label', window.T ? T('snd') : 'Música'); }; lab(); addEventListener('langchange', lab);
     b.addEventListener('click', function () {
       muted = !muted; target = muted ? 0 : 1; b.setAttribute('aria-pressed', String(!muted));
-      try { localStorage.setItem('snd', muted ? 'off' : 'on'); } catch (e) {}
-      if (!muted) start();
+      try { SS.setItem('izq_snd', muted ? 'off' : 'on'); } catch (e) {}
+      if (!muted) start(); else if (started && !raf) release();
     });
     box.appendChild(b);
   }
-  /* la música (1,5 MB) se pide en el primer gesto: antes los navegadores suelen bloquearla y se descargaba para nada */
+  /* si ya la activó en esta visita y la página se recarga, vuelve con el primer gesto (antes los navegadores la bloquean) */
   if (!muted) arm();
   /* start() deja started=false si el navegador bloquea el autoplay: arm() ya se llama dentro */
 })();

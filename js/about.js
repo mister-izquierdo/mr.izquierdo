@@ -44,15 +44,6 @@
     __cleanup(function () { ps.forEach(function (p) { p._st.stop(); }); cancelAnimationFrame(pt); });
   }
 
-  /* ---- web en vivo (diseño web): sustituye a la imagen; si está caída o bloqueada, entra la copia (ver __live en app.js) ---- */
-  var lv = doc.querySelector('.vid[data-live]');
-  if (lv && window.fetch) __live(lv.dataset.live).then(function (src) {
-    if (!lv.isConnected) return;
-    var f = doc.createElement('iframe'); f.title = lv.dataset.title; f.referrerPolicy = 'no-referrer';
-    f.addEventListener('load', function () { var im = lv.querySelector('img'); if (im) im.remove(); lv.classList.remove('fit'); lv.classList.add('live'); }, { once: true });
-    f.src = src; lv.appendChild(f);
-  }).catch(function () {});
-
   /* ---- anillo de marcas (canvas 2D, cilindro girando) ---- */
   var cv = doc.getElementById('ring'); if (!cv) return;
   var ctx = cv.getContext('2d'), names = ['ceuta', 'bay', 'striped', 'pica2', 'dewe', 'utad'], imgs = [], loaded = 0;

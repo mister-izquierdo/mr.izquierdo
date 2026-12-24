@@ -72,9 +72,6 @@ html.has-cur.native a,html.has-cur.native button{cursor:pointer!important}
 .track{display:flex;height:100%;gap:0;will-change:transform;width:max-content}
 .tile{flex:none;height:100%;aspect-ratio:4/5;background:#cfcfcf;border-right:1px solid rgba(17,17,17,.28)}
 .tile img,.tile video{height:100%;width:auto;max-width:none;pointer-events:none;-webkit-user-drag:none}
-.tile.fr{aspect-ratio:auto;width:min(78%,1100px);padding:9vh 3vw 16vh;background:var(--g)}
-.tile.fr iframe{width:100%;height:100%;border:1px solid rgba(17,17,17,.4);background:#fff;border-radius:6px}
-.car.drag iframe{pointer-events:none}
 .arrows{position:absolute;left:calc(50vw - max(22vw,260px));bottom:23vh;display:flex;gap:30px;z-index:5}
 .arrows a{width:38px;height:28px;display:block;color:var(--k);transition:transform .3s var(--ease)}
 .arrows a:hover{transform:scale(1.18)}
@@ -210,12 +207,8 @@ body[data-page=about] .topbg,body[data-page=service] .topbg{left:50vw;opacity:1}
 .snd .x{display:none}.snd[aria-pressed=false] .x{display:block}.snd[aria-pressed=false] .w{display:none}
 @media (max-width:760px){.topbg{height:92px}body[data-page=about] .topbg,body[data-page=service] .topbg{display:none}}
 
-/* web incrustada (VOZ CABALLA): ocupa todo el recuadro gris */
 .car.full{cursor:auto;touch-action:auto}
 .car.full .track{width:100%;transform:none!important}
-.car.full .tile.fr{width:100%;height:100%;padding:16vh 7vw;background:none;border:0}
-.car.full .tile.fr iframe{display:block;border:1px solid rgba(17,17,17,.35);border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.12)}
-@media (max-width:760px){.car.full .tile.fr{padding:100px 14px 215px}}
 
 .t-r{letter-spacing:-.065em}
 @media (max-width:760px){.t-r{letter-spacing:-.075em}}
@@ -278,12 +271,6 @@ html[lang=zh] .sd,html[lang=zh] .si{line-height:1.6}
 
 
 /* ================= PÁGINAS DE SERVICIO (branding, web, redes y campañas) ================= */
-.vid.fit{background:#c9c0b2}
-.vid.fit img{object-fit:contain;padding:0 2.4vw}
-.vid.fit iframe{position:absolute;inset:0;opacity:0;pointer-events:none}
-.vid.live{padding:13vh 3.6vw 15vh}
-.vid.live iframe{display:block;width:100%;height:100%;border:1px solid rgba(17,17,17,.35);border-radius:10px;background:#fff;box-shadow:0 10px 30px rgba(0,0,0,.12)}
-@media (max-width:760px){.vid.live{padding:88px 14px 14px}.vid.live iframe{width:133.34%;height:133.34%;transform:scale(.75);transform-origin:0 0}}
 .smore .stt{margin-bottom:3vh}
 .spills{display:flex;flex-wrap:wrap;gap:.6em}
 .smore .spill{margin-top:0}
@@ -305,3 +292,25 @@ html[lang=zh] .sd,html[lang=zh] .si{line-height:1.6}
 }
 /* tableta: la última columna del pie cabe entera */
 @media (min-width:761px) and (max-width:1180px){.fcols{grid-template-columns:repeat(3,28.3vw) 1fr}}
+
+/* ================= ENLACE A UNA WEB (Voz Caballa): pastilla grande + cursor que la pulsa =================
+   Todo en CSS. Un ciclo dura --d; la pastilla y el cursor comparten reloj. */
+.wl{--d:5.6s;container-type:inline-size;width:100%;height:100%;display:grid;place-items:center;padding-bottom:3vh}
+.wlb{position:relative;font-size:clamp(30px,9.4cqw,104px)}
+.wla{display:inline-flex;align-items:center;gap:.14em;padding:.2em .5em .27em;border-radius:99em;box-shadow:inset 0 0 0 max(1.5px,.018em) var(--k);line-height:1.1;letter-spacing:-.06em;white-space:nowrap;color:var(--k);animation:wla var(--d) infinite}
+.wla i{font-style:normal;line-height:0;transition:transform .3s var(--ease)}
+.wla i svg{width:.56em;height:.56em;fill:none;stroke:currentColor;stroke-width:.95}
+.wlc{position:absolute;left:56%;top:62%;font-size:14px;pointer-events:none;animation:wlc var(--d) infinite}
+.wlc svg{position:relative;display:block;width:30px;height:30px;margin:-3px 0 0 -4px;fill:var(--k);stroke:var(--w);stroke-width:1.2;stroke-linejoin:round;filter:drop-shadow(0 1px 2px rgba(0,0,0,.18));transform-origin:4px 3px;animation:wlp var(--d) infinite}
+.wlc span{position:absolute;left:16px;top:32px;white-space:nowrap;background:var(--k);color:var(--w);letter-spacing:-.01em;line-height:1;padding:7px 14px 8px;border-radius:999px;box-shadow:0 0 0 1px rgba(247,247,245,.3)}
+.wlc b{position:absolute;left:-23px;top:-23px;width:46px;height:46px;border-radius:50%;border:2px solid var(--k);opacity:0;animation:wlr var(--d) infinite}
+@keyframes wla{0%,43%{background:rgba(255,204,0,0);scale:1}45%{background:#FFCC00;scale:.965}49%,76%{background:#FFCC00;scale:1}86%,100%{background:rgba(255,204,0,0);scale:1}}
+@keyframes wlc{0%{opacity:0;translate:26cqw 24vh;animation-timing-function:cubic-bezier(.3,0,.15,1)}7%{opacity:1}38%,72%{opacity:1;translate:0 0;animation-timing-function:cubic-bezier(.5,0,.8,.4)}86%,100%{opacity:0;translate:12cqw 15vh}}
+@keyframes wlp{0%,42%{scale:1}45%{scale:.78}49%,100%{scale:1}}
+@keyframes wlr{0%,44%{opacity:0;scale:.2}45%{opacity:.9}56%,100%{opacity:0;scale:1.5}}
+/* al pasar el ratón o llegar con el teclado manda el visitante: se va el cursor de ejemplo */
+.wla:hover,.wla:focus-visible{animation:none;background:#FFCC00}
+.wla:hover i{transform:translate(.05em,-.05em)}
+.wla:hover+.wlc,.wla:focus-visible+.wlc{animation:none;opacity:0}
+@media (prefers-reduced-motion:reduce){.wla,.wlc,.wlc svg,.wlc b{animation:none!important}}
+@media (max-width:760px){.vid .wl{padding:76px 0 0}.car.full .wl{padding:0 0 110px}.wlc{left:44%;top:70%}}
