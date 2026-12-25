@@ -36,16 +36,17 @@
     var o = $('meta[property="og:description"]'); if (o) o.content = d;
     var t = $('meta[property="og:title"]'); if (t) t.content = doc.title;
   }
+  function put(e, t) { if (e.textContent !== t) e.textContent = t; } /* sin repintar lo que ya está bien */
   function applyLang() {
     html.lang = lang;
-    $$('[data-i]').forEach(function (e) { e.textContent = T(e.dataset.i); });
+    $$('[data-i]').forEach(function (e) { put(e, T(e.dataset.i)); });
     $$('[data-ih]').forEach(function (e) { e.innerHTML = mark(T(e.dataset.ih)); });
     $$('[data-i-aria]').forEach(function (e) { e.setAttribute('aria-label', T(e.dataset.iAria)); });
     var P = slug && D.PROJECTS.filter(function (p) { return p.slug === slug; })[0];
     if (P) {
       $$('[data-f]').forEach(function (e) {
         var f = e.dataset.f;
-        e.textContent = f === 'year' ? P.year : f === 'cat' ? P.cat[lang] : f === 'progs' ? P.progs[lang] : f === 'role' ? P.role[lang] : P.desc[lang];
+        put(e, f === 'year' ? P.year : f === 'cat' ? P.cat[lang] : f === 'progs' ? P.progs[lang] : f === 'role' ? P.role[lang] : P.desc[lang]);
       });
     }
     /* el título y la descripción ya vienen en el HTML de cada idioma (data.py) */
@@ -101,18 +102,62 @@
     });
   });
 
+  /* ---------- tipografía cinética ---------- */
+  var calm = matchMedia('(prefers-reduced-motion:reduce)').matches || !Element.prototype.animate, EASE = 'cubic-bezier(.22,1,.36,1)';
+  function letters(el, txt) {
+    var f = doc.createDocumentFragment(), out = [];
+    Array.from(txt).forEach(function (ch) { var s = doc.createElement('span'); s.className = 'kl'; s.textContent = ch; f.appendChild(s); out.push(s); });
+    el.textContent = ''; el.appendChild(f); return out;
+  }
+  /* palabra de la cabecera: la vieja sube y sale entera mientras la nueva entra desde abajo, recortadas por la misma ventana */
+  var HEAD = { land: 'portfolio', home: 'dock_home2', project: 'dock_home2', about: 'dock_about', service: 's_title', contact: 'dock_contact' }, headT = 0;
+  function setHead(key, now) {
+    var c = $('.t-c'); if (!c || (c.dataset.i === key && !now)) return;
+    var old = c.dataset.txt || c.textContent, neu = T(key); c.dataset.i = key; c.dataset.txt = neu; clearTimeout(headT);
+    if (now || calm || old === neu) { if (c.textContent !== neu) c.textContent = neu; return; }
+    c.textContent = ''; c.setAttribute('aria-label', neu);
+    [old, neu].forEach(function (t, i) {
+      var w = doc.createElement('span'); w.className = 'kw'; w.textContent = t; w.setAttribute('aria-hidden', 'true'); c.appendChild(w);
+      w.animate([{ transform: i ? 'translateY(130%)' : 'none' }, { transform: i ? 'none' : 'translateY(-130%)' }], { duration: 680, delay: 90, easing: 'cubic-bezier(.7,0,.12,1)', fill: 'both' });
+    });
+    headT = setTimeout(function () { c.textContent = neu; c.removeAttribute('aria-label'); }, 800);
+  }
+  /* titulares: se escriben de gris a negro al entrar en pantalla. Solo opacidad y sin tapar nunca el texto, para no retrasar la carga */
+  function kinetic(load) {
+    if (calm || !window.IntersectionObserver) return;
+    var els = $$(page === 'land' ? '.lt>span' : '.stt,.sv h3,.info .desc,.dweb,.mt,.lab,.bgrid span').filter(function (e) { return e.offsetParent && !(load && e.getBoundingClientRect().top < innerHeight); });
+    var write = function (el) {
+      var w = doc.createTreeWalker(el, NodeFilter.SHOW_TEXT), ns = [], n, all = [], keep = [];
+      while ((n = w.nextNode())) if (n.data.trim()) ns.push(n);
+      ns.forEach(function (t) { var s = doc.createElement('span'); t.parentNode.insertBefore(s, t); keep.push([s, t]); t.remove(); all = all.concat(letters(s, t.data)); });
+      var step = Math.min(30, 900 / all.length);
+      all.forEach(function (l, i) { l.animate([{ opacity: .16 }, { opacity: 1 }], { duration: 420, delay: i * step, easing: 'ease-out', fill: 'backwards' }); });
+      setTimeout(function () { keep.forEach(function (k) { if (k[0].parentNode) k[0].replaceWith(k[1]); }); }, 460 + all.length * step);
+    };
+    var io = new IntersectionObserver(function (en) { en.forEach(function (e) { if (e.isIntersecting) { io.unobserve(e.target); write(e.target); } }); });
+    els.forEach(function (e) { io.observe(e); });
+    /* las pastillas del pie solo tiritan mientras se ven */
+    var fps = $('.fps'), io2 = fps && new IntersectionObserver(function (en) { fps.classList.toggle('on', en[0].isIntersecting); });
+    if (io2) io2.observe(fps);
+    cleanups.push(function () { io.disconnect(); io2 && io2.disconnect(); });
+  }
+
   /* ---------- por página: footer, dock sobre el footer, banda de cabecera ---------- */
   function initChrome() {
     var foot = $('#foot'), tbg = $('#topbg');
     if (dock) dock.style.setProperty('--dy', '0px');
     if (tbg) tbg.style.opacity = '';
+    if (tbg) tbg.classList.remove('blk');
     if (!foot) return;
-    var ticking = false, gap = 14;
+    var ticking = false, gap = 14, info = $('#info'), serv = page === 'about' && $('#servicios');
+    /* en las fichas, la banda negra de la cabecera queda fija y enlaza con el pie, también negro */
+    var filesUp = function () { var up = !!info && info.getBoundingClientRect().bottom <= 1; tbg.classList.toggle('blk', up); return up; };
     var upd = function () {
       ticking = false;
       var ft = foot.getBoundingClientRect().top, bottomRest = innerHeight - (parseFloat(getComputedStyle(dock).bottom) || 18);
+      if (serv) setHead(serv.getBoundingClientRect().top < innerHeight * .62 ? 's_title' : 'dock_about');
       dock.style.setProperty('--dy', Math.min(0, ft - bottomRest - gap) + 'px');
-      if (tbg) tbg.style.opacity = (page === 'about' || page === 'service' ? ft > 70 : page === 'project' ? (scrollY > innerHeight * .45 && ft > 70) : false) ? 1 : 0;
+      if (tbg) tbg.style.opacity = (page === 'about' || page === 'service' ? ft > 70 : page === 'project' ? (filesUp() || scrollY > innerHeight * .45) : false) ? 1 : 0;
     };
     var req = function () { if (!ticking) { ticking = true; requestAnimationFrame(upd); } };
     __on(window, 'scroll', req, { passive: true }); __on(window, 'resize', req); req();
@@ -176,40 +221,53 @@
     if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button) return;
     var a = e.target.closest && e.target.closest('a');
     if (!internal(a) || (dock && dock.contains(a))) return;
-    e.preventDefault(); nav(a.href);
+    e.preventDefault(); nav(a.href, false, a);
+  });
+  /* se adelanta la descarga del proyecto en cuanto se apunta a él */
+  ['pointerover', 'touchstart'].forEach(function (ev) {
+    doc.addEventListener(ev, function (e) { var a = e.target.closest && e.target.closest('a.card,a.fi'); if (a && !(navigator.connection && navigator.connection.saveData)) page$(a.href); }, { passive: true });
   });
   /* ancla (p. ej. sobre-mi.html#servicios): baja a la sección cuando la página nueva ya está montada */
-  /* la cabecera dice "Servicios" al llegar a esa sección y vuelve a "Portfolio" en cuanto se hace scroll */
-  function headLabel(key) {
-    var c = $('.t-c'); if (!c) return;
-    var set = function (k) { c.dataset.i = k; c.textContent = T(k); };
-    set(key);
-    var armed = false, y0 = 0, done = false;
-    var back = function () { if (done) return; done = true; set('portfolio'); off(); };
-    var evs = ['wheel', 'touchmove', 'keydown'];
-    var onS = function () { if (armed && Math.abs(scrollY - y0) > 4) back(); };
-    var off = function () { evs.forEach(function (e) { removeEventListener(e, back); }); removeEventListener('scroll', onS); clearTimeout(t); };
-    evs.forEach(function (e) { addEventListener(e, back, { passive: true }); });
-    addEventListener('scroll', onS, { passive: true });
-    var t = setTimeout(function () { armed = true; y0 = scrollY; }, 900);
-    cleanups.push(function () { if (!done) { done = true; set('portfolio'); off(); } });
-  }
   function toHash(url) {
     var h = new URL(url, location.href).hash; if (!h || h.length < 2) return;
-    var el0 = doc.getElementById(decodeURIComponent(h.slice(1))); if (el0 && el0.dataset.hl) headLabel(el0.dataset.hl);
     var go = function () { var el = doc.getElementById(decodeURIComponent(h.slice(1))); if (el) el.scrollIntoView({ block: 'start' }); };
     requestAnimationFrame(function () { go(); (doc.fonts && doc.fonts.ready ? doc.fonts.ready : Promise.resolve()).then(go); setTimeout(go, 350); });
   }
-  function nav(url, noPush) {
+  var pages = {};
+  function page$(url) {
+    var k = url.split('#')[0], c = pages[k]; if (c && performance.now() - c.t < 6e4) return c.p;
+    var p = fetch(k, { credentials: 'same-origin' }).then(function (r) { if (!r.ok && r.status !== 404) throw 0; return r.text(); }).then(function (txt) {
+      var d = new DOMParser().parseFromString(txt, 'text/html'), im = d.querySelector('#track img,.card img');
+      if (im) { d._im = new Image(); d._im.src = coverOf(im); }
+      return d;
+    });
+    p.catch(function () { delete pages[k]; }); pages[k] = { p: p, t: performance.now() }; return p;
+  }
+  function coverOf(im) { var s = $$('source', im.parentNode).filter(function (s) { return matchMedia(s.media).matches; })[0]; return s ? s.getAttribute('srcset') : im.getAttribute('src'); }
+  function wait(p, ms) { return Promise.race([Promise.resolve(p).catch(function () {}), new Promise(function (r) { setTimeout(r, ms); })]); }
+  /* qué transición toca: la miniatura o la ficha crece hasta ser el proyecto; portada y proyectos, en vertical;
+     las secciones del dock pasan como paneles, según su orden */
+  var ORDER = { land: 0, home: 1, project: 1, about: 2, service: 2, contact: 3 };
+  function kindOf(to, a) {
+    if (to === 'project' && a && a.matches('.card,.fi')) return 'open';
+    if (to === 'home' && page === 'project') return scrollY < innerHeight * .5 ? 'close' : 'fade';
+    if (page === 'land' && to === 'home') return 'up';
+    if (page === 'home' && to === 'land') return 'down';
+    var d = ORDER[to] - ORDER[page]; return d > 0 ? 'next' : d < 0 ? 'prev' : 'fade';
+  }
+  function nav(url, noPush, from) {
     if (navBusy) return; navBusy = true;
-    fetch(url, { credentials: 'same-origin' }).then(function (r) { if (!r.ok && r.status !== 404) throw 0; return r.text(); }).then(function (txt) {
-      var nd = new DOMParser().parseFromString(txt, 'text/html');
+    if (from && from.matches('.card,.fi')) from.classList.add('go');
+    page$(url).then(function (nd) { return wait(nd._im && nd._im.decode && nd._im.decode(), 700).then(function () { return nd; }); }).then(function (nd) {
       if (!nd.body || !nd.body.dataset.page) throw 0;
       /* si la web se ha actualizado mientras estaba abierta, carga la página entera para no mezclar versiones */
       var sig = function (d) { return ['link[rel=stylesheet]', 'script[src*="/app.js"]', 'script[src*="/data.js"]', 'script[src*="/sound.js"]'].map(function (q) { var e = d.querySelector(q); return e && (e.getAttribute('href') || e.getAttribute('src')); }).join(); };
       if (sig(nd) !== sig(doc)) { if (noPush) location.reload(); else location.href = url; return; }
+      nd = nd.cloneNode(true);
+      var kind = kindOf(nd.body.dataset.page, from), was = slug, moving = false;
+      window.__enter = { kind: kind, slug: was };
       var swap = function () {
-        runCleanups();
+        runCleanups(); html.dataset.nav = 1;
         if (!noPush) history.pushState(null, '', url);
         lang = urlLang(url) || 'es'; buildLangs();
         $$('main,aside.side,footer.foot,.pop,script[data-pg]').forEach(function (n) { n.remove(); });
@@ -226,23 +284,41 @@
         ['link[rel=canonical]', 'meta[property="og:url"]', 'meta[property="og:image"]'].forEach(function (s) { var o = $(s), n = nd.querySelector(s); if (o && n) o.setAttribute(o.tagName === 'LINK' ? 'href' : 'content', n.getAttribute(o.tagName === 'LINK' ? 'href' : 'content')); });
         doc.title = nd.title; var d0 = nd.querySelector('meta[name=description]'); if (d0) setMeta(d0.content);
         scrollTo(0, 0); initPage(nd); toHash(url);
-        var base = new URL(url, location.href);
+        var base = new URL(url, location.href), ready = [];
         [].slice.call(nd.querySelectorAll('script[data-pg]')).forEach(function (s) {
-          var n = doc.createElement('script'); n.async = false; n.dataset.pg = s.dataset.pg; n.src = new URL(s.getAttribute('src'), base).href; body.appendChild(n);
+          var n = doc.createElement('script'); n.async = false; n.dataset.pg = s.dataset.pg; n.src = new URL(s.getAttribute('src'), base).href;
+          ready.push(new Promise(function (r) { n.onload = n.onerror = r; })); body.appendChild(n);
         });
         navBusy = false;
+        /* la foto de la página nueva se toma con sus scripts ya en marcha */
+        return moving ? wait(Promise.all(ready), 600).then(function () { name(kind === 'open' ? $('#car') : kind === 'close' ? $('.card[data-s="' + was + '"]') : null); }) : null;
       };
-      if (doc.startViewTransition && !matchMedia('(prefers-reduced-motion:reduce)').matches) doc.startViewTransition(swap); else swap();
+      var named = null, name = function (e) { if (named) named.style.viewTransitionName = ''; named = e; if (e) e.style.viewTransitionName = 'pj'; };
+      if (doc.startViewTransition && !calm) {
+        moving = true; html.dataset.vt = kind; html.dataset.from = from && from.matches('.fi') ? 'file' : '';
+        name(kind === 'open' ? from : kind === 'close' ? $('#car') : null);
+        var vt = doc.startViewTransition(swap), end = function () { if (nav.vt === vt) { delete html.dataset.vt; delete html.dataset.from; } name(null); };
+        nav.vt = vt; vt.ready.catch(function () {}); vt.finished.then(end, end);
+      } else swap();
     }).catch(function () { location.href = url; });
   }
   addEventListener('popstate', function () { navBusy = false; nav(location.href, true); });
 
+  var first = true;
+  function later() { var me = cleanups; setTimeout(function () { if (cleanups === me) kinetic(true); }, 250); }
   function initPage() {
     page = body.dataset.page; slug = body.dataset.slug;
     var di = page === 'about' || page === 'service' ? 2 : page === 'contact' ? 3 : (page === 'home' || page === 'project') ? 1 : 0; setDock(di, true);
-    initChrome(); applyLang();
+    applyLang(); setHead(HEAD[page] || 'portfolio', first); initChrome();
+    /* en la primera carga lo cinético espera a que la página haya terminado, y no toca lo que ya se está leyendo */
+    if (!first) kinetic(); else if (doc.readyState === 'complete') later(); else addEventListener('load', later, { once: true });
+    first = false;
   }
   doc.addEventListener('mouseover', function () {}, { passive: true });
   window.__nav = function (u) { nav(new URL(u, location.href).href); };
   initPage(); toHash(location.href);
+  /* en la portada, con todo ya cargado, se adelantan las primeras miniaturas de proyectos */
+  if (page === 'land' && !isBot && !(navigator.connection && navigator.connection.saveData)) addEventListener('load', function () {
+    setTimeout(function () { page$(new URL('portfolio.html', location.href).href).then(function (d) { $$('.card img', d).slice(1, 4).forEach(function (im) { new Image().src = coverOf(im); }); }).catch(function () {}); }, 1200);
+  });
 })();

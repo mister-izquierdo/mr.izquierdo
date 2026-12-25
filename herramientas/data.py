@@ -18,6 +18,8 @@ UI = {
  'click': t('Click aquí', 'Click here', 'Clique ici', '点击这里'),
  'see_web': t('Mira la web aquí', 'See the website here', 'Regarde le site ici', '点这里看网站'),
  'see_more': t('Ver más?', 'See more?', 'Voir plus ?', '查看更多？'),
+ 'more_h': t('Más proyectos', 'More projects', 'Plus de projets', '更多项目'),
+ 'fp_pack': t('Packaging', 'Packaging', 'Packaging', '包装设计'),
  'more': t('Más proyectos?', 'More projects?', 'Plus de projets ?', '更多项目？'),
  'p_name': t('Proyecto', 'Project', 'Projet', '项目'),
  'p_cat': t('Categoría', 'Category', 'Catégorie', '类别'),
@@ -118,6 +120,8 @@ P_BASE = ['Figma', 'Adobe Illustrator', 'Adobe Photoshop']
 def P(slug, name, cat, progs, year, role, desc, order, home=None):
     return dict(slug=slug, name=name, cat=cat, progs=progs, year=year, role=role, desc=desc, n=order)
 
+# fichas de "más proyectos": orden en que salen y etiqueta de cada una
+FILES = [('maruja', 'fp_brand'), ('chulapo', 'fp_rrss'), ('borras', 'fp_brand'), ('voz-caballa', 'fp_web'), ('bravas', 'fp_brand'), ('atay', 'fp_pack'), ('fragua', 'fp_brand'), ('bay', 'fp_brand'), ('pica2', 'fp_brand')]
 PROJECTS = [
  P('maruja', 'MARUJA', 'rebranding', ['Figma', 'Adobe Illustrator', '@ia', '@and', 'Adobe Photoshop'], '2026', ['dir', 'art', 'gd'],
    t('Rebranding para Chocolates Maruja. Una revisión de su identidad visual para construir un lenguaje propio, capaz de conectar su legado con una nueva forma de presentarse al mundo. Tradición sí, pero sin quedarse anclado en el pasado, porque hasta las mascotas de marca se vuelven mayores.',
@@ -307,7 +311,12 @@ PSEO = {
 }
 
 # Qué se ve en cada imagen del carrusel (texto alternativo). Si añades una imagen y no está aquí, se usa "Proyecto: categoría, imagen N".
+# proyectos con una única imagen fija en vez de carrusel: archivo y tamaño para ordenador y para móvil
+STILL = {'voz-caballa': (('fija-pc.webp', 3042, 3000), ('fija-movil.webp', 1203, 2800))}
 ALTS = {
+ 'voz-caballa': {
+  'fija-pc.webp': t('Página de testimonios de la web Voz Caballa, con buscador, categorías y fichas', 'Testimonies page of the Voz Caballa website, with search, categories and cards', 'Page des témoignages du site Voz Caballa, avec recherche, catégories et fiches', 'Voz Caballa 网站的证言页面，含搜索、分类和卡片'),
+ },
  'atay': {
   '1.webp': t('Cajas naranjas de té Atay apiladas', 'Stacked orange Atay tea boxes', 'Boîtes orange de thé Atay empilées', '堆叠的橙色 Atay 茶盒'),
   '2.webp': t('Sobres de té Atay con un mosaico geométrico naranja', 'Atay tea sachets with an orange geometric mosaic', 'Sachets de thé Atay avec une mosaïque géométrique orange', '印有橙色几何马赛克的 Atay 茶包'),

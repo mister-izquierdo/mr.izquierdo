@@ -59,11 +59,19 @@
     }
   }
   var vis = [], zs = [];
+  var EN = window.__enter || {}, calm = matchMedia('(prefers-reduced-motion:reduce)').matches, intro = calm || EN.kind === 'close' ? 0 : performance.now(), rise = EN.kind === 'up';
+  function easeO(t) { t = Math.max(0, Math.min(1, t)); return 1 - Math.pow(1 - t, 4); }
   function draw(force) {
     for (var i = 0; i < N; i++) {
       var d = ((i - p + 1) % N + N) % N - 1, v = interp(d), c = cards[i];
       if (!v) { if (vis[i] !== 0 || force) { c.style.visibility = 'hidden'; vis[i] = 0; } continue; }
       if (vis[i] !== 1) { c.style.visibility = 'visible'; vis[i] = 1; }
+      /* entrada: todas salen de detrás de la primera y se abren en abanico hasta su sitio */
+      if (intro && d > -.5) {
+        var q = d < .5 ? 1 : easeO((performance.now() - intro - 260 - d * 85) / 950), f = K[2], g = d < .5 ? easeO((performance.now() - intro) / 900) : 1;
+        v = v.map(function (n, j) { return j === v.length - 1 && d < 3.5 ? n : f[j + 1] + (n - f[j + 1]) * q; });
+        if (g < 1 && rise) v[1] *= .82 + .18 * g;
+      }
       var z = 60 - Math.round(d * 4), op = mobile ? v[2] : v[3];
       if (mobile) c.style.transform = 'translate3d(-50%,' + (v[0] * VH).toFixed(2) + 'px,0) scale(' + v[1].toFixed(4) + ')';
       else c.style.transform = 'translate3d(' + (FL + v[0] * Wf).toFixed(2) + 'px,' + (v[2] * VH - H / 2).toFixed(2) + 'px,0) scale(' + v[1].toFixed(4) + ')';
@@ -74,7 +82,9 @@
   }
 
   /* ---- estado de la animación ---- */
-  var p = 0, target = 0, last = performance.now(), lastInput = -1e9, cy = 0, T = 3.0, clicked = false, realMouse = false, dragging = false;
+  /* al volver de un proyecto, la pila empieza por él */
+  var i0 = EN.kind === 'close' ? Math.max(0, cards.findIndex(function (c) { return c.dataset.s === EN.slug; })) : 0;
+  var p = i0, target = i0, last = performance.now(), lastInput = last, cy = 0, T = 3.0, clicked = false, realMouse = false, dragging = false;
   var CLICK_AT = 1.55, GHOST_ON = true;
   function bump(n) { target = Math.round(target) + n; }
   function tick(now) {
@@ -86,7 +96,7 @@
     } else cy = 0, clicked = false;
     p += (target - p) * (1 - Math.exp(-dt * 6.2));
     if (Math.abs(target - p) < .0004) p = target;
-    draw();
+    draw(); if (intro && now - intro > 1700) intro = 0;
     if (ghost) moveGhost(idle && !realMouse);
     if (target > N * 40) { target -= N * 40; p -= N * 40; }
     raf = requestAnimationFrame(tick);
@@ -111,7 +121,8 @@
   /* sentido de la navegación manual: 1 = normal, -1 = invertido (cambia solo este número) */
   var DIR = -1, WDIR = 1, wheelT; /* WDIR: rueda y teclas (abajo/derecha = las tarjetas bajan/van a la derecha); DIR: arrastre táctil (sigue al dedo) */
   __on(window, 'wheel', function (e) {
-    e.preventDefault(); lastInput = performance.now();
+    e.preventDefault(); if (rise && intro) return; /* la inercia del gesto de la portada no mueve la pila */
+    lastInput = performance.now();
     var dy = e.deltaMode === 1 ? e.deltaY * 30 : e.deltaY;
     target += WDIR * Math.max(-120, Math.min(120, dy)) * .0021;
     clearTimeout(wheelT); wheelT = setTimeout(function () { target = Math.round(target); lastInput = performance.now(); }, 140);
