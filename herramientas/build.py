@@ -77,14 +77,17 @@ def tiles(p):
         (a, aw, ah), (m, mw, mh) = STILL[p['slug']]; d = f"/assets/proyectos/{p['slug']}/"
         return f'<picture class="still"><source media="(min-width:761px) and (min-aspect-ratio:4/3)" srcset="{d}{a}" width="{aw}" height="{ah}"><img src="{d}{m}" alt="{E(ALTS[p["slug"]][a][CUR])}" width="{mw}" height="{mh}" fetchpriority="high" decoding="async" draggable="false"></picture>'
     o = ''; n = 0
+    if p['slug'] in REEL:   # la carátula ya va en el HTML; las piezas las añade project.js
+        k, rw, rh = REEL[p['slug']]
+        o = f'<div class="tile reel" data-r="{k}" data-src="/assets/proyectos/{p["slug"]}/r" aria-hidden="true" style="aspect-ratio:{rw}/{rh}"><p class="rc">{E(p["name"])}</p><p class="rc rz" data-f="cat">{E(CAT[p["cat"]][CUR])}</p></div>'
     for f in SLIDES.get(p['slug'], []):
         d = MEDIA.get(p['slug'], {}).get(f); src = f"/assets/proyectos/{p['slug']}/{f}"
         box = f' data-k="1" style="aspect-ratio:{d[0]}/{d[1]}"' if d else ' style="aspect-ratio:auto"'
         wh = f' width="{d[0]}" height="{d[1]}"' if d else ''
         if re.search(r'\.(mp4|webm)$', f, re.I): m = f'<video src="{src}" muted loop playsinline preload="none" aria-hidden="true"{wh}></video>'
         else:
-            n += 1; pri = ' fetchpriority="high"' if n == 1 else ''
-            m = f'<img src="{src}" alt="{E(alt_of(p, f, n))}" decoding="async" draggable="false" loading="{"lazy" if n > 3 else "eager"}"{pri}{wh}>'
+            n += 1; pri = ' fetchpriority="high"' if n == 1 and p['slug'] not in REEL else ''
+            m = f'<img src="{src}" alt="{E(alt_of(p, f, n))}" decoding="async" draggable="false" loading="{"lazy" if n > 1 else "eager"}"{pri}{wh}>'
         o += f'<div class="tile" data-m="{E(f)}"{box}>{m}</div>'
     return o
 
@@ -222,6 +225,8 @@ def gen_lang(l):
     CUR = l; BASE = base_of(l)
     # ---- Portada
     h = head(ui('m_home'), ui('d_home'), '', ld(ctx(person(), business(), {"@type": "WebSite", "name": "Mr. Izquierdo", "url": SITE + "/", "inLanguage": L})), theme='#111111')
+    # apertura: solo al abrir o recargar la web (no al volver a la portada), y nunca para buscadores, ahorro de datos o movimiento reducido
+    h = h.replace('</head>', '''<script>(function(d,n){try{var t=(performance.getEntriesByType('navigation')[0]||{}).type,s=sessionStorage;if(n.webdriver||/bot|crawl|spider|slurp|lighthouse|pagespeed|headless|facebookexternalhit|preview/i.test(n.userAgent)||(n.connection&&n.connection.saveData)||matchMedia('(prefers-reduced-motion:reduce)').matches||(s.izq_in&&t!=='reload'))return;d.classList.add('intro');var p=innerWidth>innerHeight?'pc':'movil',a=window.__intro=[];[5,6,2,1,7,3,4,8,9].forEach(function(k,i){var m=new Image();m.decoding='async';m.fetchPriority=i<1?'high':'low';m.src='/assets/inicio/'+p+'-'+k+'.webp';a.push(m)});setTimeout(function(){if(!window.__introOn)d.classList.remove('intro')},6000)}catch(e){}})(document.documentElement,navigator)</script></head>''')
     h += f'''<body data-page="land" data-root="/">
 {shell(0)}<main class="land" id="main"><h1 class="sr" data-i="h1_home">{ui('h1_home')}</h1>
 <section class="lb lb1"><a class="lpill" href="{BASE}sobre-mi.html#servicios" data-cur="click"><span data-i="l_btn1">{ui('l_btn1')}</span><i>↗</i></a>
@@ -229,6 +234,7 @@ def gen_lang(l):
 <button class="lscroll" id="lscroll" type="button" data-cur="click"><span data-i="l_scroll">{ui('l_scroll')}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v17M5 13.5 12 20.5 19 13.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
 <section class="lb lb2"><a class="lpill" href="{BASE}portfolio.html" data-cur="click"><span data-i="a_proj">{ui('a_proj')}</span><i>↗</i></a>
 <p class="lt"><span data-i="l_q2">{ui('l_q2')}</span><br><span class="lpc" data-i="l_a2">{ui('l_a2')}</span><span class="lmo" data-i="l_a2m">{ui('l_a2m')}</span></p></section>
+<div class="opn" id="opn" aria-hidden="true"><p class="im">Mr.</p><p class="ib"><span data-i="portfolio">{ui('portfolio')}</span><span>2027</span></p><p class="int"><span data-i="l_role">{ui('l_role')}</span><br>Alex Izquierdo</p><i class="ist"></i><i class="ix"></i></div>
 </main>
 {scripts(['land'])}</body></html>
 '''

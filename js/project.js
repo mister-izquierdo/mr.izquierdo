@@ -22,7 +22,7 @@
     if (!s) return t;
     var dm = MED[s];
     if (/\.(mp4|webm)$/i.test(s)) { var v = doc.createElement('video'); v.src = base + s; v.muted = true; v.defaultMuted = true; v.setAttribute('muted', ''); v.loop = true; v.playsInline = true; v.setAttribute('aria-hidden', 'true'); v.preload = 'none'; t.appendChild(v); if (dm) { v.width = dm[0]; v.height = dm[1]; t.style.aspectRatio = dm[0] + '/' + dm[1]; t.dataset.k = 1; } else t.style.aspectRatio = 'auto'; return t; }
-    var i = doc.createElement('img'); i.src = base + s; nImg++; i.alt = altOf(nImg); i.decoding = 'async'; i.draggable = false; i.loading = nImg > 3 ? 'lazy' : 'eager'; t.appendChild(i);
+    var i = doc.createElement('img'); i.src = base + s; nImg++; i.alt = altOf(nImg); i.decoding = 'async'; i.draggable = false; i.loading = nImg > 1 ? 'lazy' : 'eager'; t.appendChild(i);
     if (dm) { i.width = dm[0]; i.height = dm[1]; t.style.aspectRatio = dm[0] + '/' + dm[1]; t.dataset.k = 1; } else t.style.aspectRatio = 'auto';
     return t;
   }
@@ -31,12 +31,12 @@
   function build() {
     if (still) return;
     /* build.py ya deja las imágenes en el HTML; si no coinciden con slides.js (p. ej. falta ejecutar build.py) se crean aquí */
-    var pre = [].slice.call(track.children), same = pre.length === items.length && items.every(function (s, i) { return pre[i].dataset.m === s; });
+    var pre = [].slice.call(track.querySelectorAll('.tile:not(.reel)')), same = pre.length === items.length && items.every(function (s, i) { return pre[i].dataset.m === s; });
     if (!same) {
-      track.innerHTML = ''; var frag = doc.createDocumentFragment();
+      pre.forEach(function (e) { e.remove(); }); var frag = doc.createDocumentFragment();
       items.forEach(function (s) { frag.appendChild(tile(s)); }); track.appendChild(frag);
     }
-    measure(function () { clones(); watch(); });
+    measure(function () { clones(); watch(); reels(); });
   }
   function measure(cb) {
     var imgs = [].slice.call(track.querySelectorAll('img')).filter(function (i) { return !i.complete && !i.closest('[data-k]'); });
@@ -53,6 +53,47 @@
     var originals = [].slice.call(track.children), need = Math.ceil((car.clientWidth * 2) / Math.max(1, setW)) + 1;
     for (var k = 0; k < need; k++) originals.forEach(function (o) { var c = o.cloneNode(true); c.dataset.c = 1; c.setAttribute('aria-hidden', 'true'); track.appendChild(c); });
   }
+  /* ---- recopilación: las piezas del proyecto nacen en el centro, una dentro de otra, hasta llenar el soporte ----
+     Vuelta 1 (nombre): de una en una. Vuelta 2 (categoría): encadenadas. Todo es escala, así que lo mueve la tarjeta gráfica.
+     El carrusel espera a que se vea la primera vuelta y entonces arranca. */
+  var reel0 = track.querySelector('.reel'), hold = !!reel0 && !reduce, go1 = hold ? 0 : 1, rIm = null, rT0 = null, rA = [], rio = null, near = [];
+  function reels() {
+    if (!reel0) return;
+    if (!rIm) {
+      rIm = []; for (var i = 1; i <= +reel0.dataset.r; i++) { var m = new Image(); m.decoding = 'async'; m.alt = ''; m.draggable = false; m.src = reel0.dataset.src + i + '.webp'; rIm.push(m); }
+      var all = Promise.all(rIm.map(function (m) { return m.decode().catch(function () {}); })), th = setTimeout(function () { hold = false; }, 3500);
+      __cleanup(function () { clearTimeout(th); rio && rio.disconnect(); rA.forEach(function (a) { a.cancel(); }); rA = []; });
+      all.then(function () {
+        if (!track.isConnected) return; rIm = rIm.filter(function (m) { return m.naturalWidth; }); rIm.ok = true; if (!rIm.length) { hold = false; return; }
+        clearTimeout(th); th = setTimeout(function () { hold = false; }, 900 + rIm.length * 480); reels();
+      });
+      return;
+    }
+    if (!rIm.ok || !rIm.length) return;
+    rA.forEach(function (a) { a.cancel(); }); rA = []; rio && rio.disconnect(); near = [];
+    var list = [].slice.call(track.querySelectorAll('.reel')).slice(0, setW < car.clientWidth ? 3 : 2);
+    if (reduce) return list.forEach(function (r) { fill(r); r.classList.add('quiet'); });
+    /* solo trabaja cuando alguna copia está cerca de la pantalla; todas van a la vez para que el bucle no salte */
+    rio = new IntersectionObserver(function (en) {
+      en.forEach(function (e) { near[list.indexOf(e.target)] = e.isIntersecting; }); var on = near.some(Boolean);
+      if (on && !rA.length) list.forEach(play); else if (!on && rA.length) { rA.forEach(function (a) { a.cancel(); }); rA = []; }
+    }, { rootMargin: '0px 60% 0px 60%' });
+    list.forEach(function (r) { rio.observe(r); });
+  }
+  function fill(r) {
+    if (r.dataset.ok) return; r.dataset.ok = 1; var z = r.querySelector('.rz'), end = r.querySelector('.rc').cloneNode(true); end.classList.add('rz');
+    [0, 1].forEach(function (lap) { if (lap && reduce) return; rIm.forEach(function (m) { var c = m.cloneNode(); c.className = 'rz'; r.insertBefore(c, lap ? null : z); }); });
+    if (reduce) z.remove(); else r.appendChild(end);
+  }
+  function play(r) {
+    fill(r); if (rT0 === null) rT0 = doc.timeline.currentTime;
+    var n = rIm.length, L = r.querySelectorAll('.rz'), a1 = 650, s1 = 480, d1 = 1000, a2 = a1 + n * s1 + d1 + 550, s2 = 330, d2 = 1900, all = a2 + n * s2 + d2 + 500;
+    [].forEach.call(L, function (e, i) {
+      var two = i > n, k = two ? i - n - 1 : i, a = two ? a2 + k * s2 : a1 + k * s1, d = two ? d2 : d1, S0 = 'scale(0)', S1 = 'scale(1)';
+      var an = e.animate([{ transform: S0, offset: 0 }, { transform: S0, offset: a / all, easing: two ? 'cubic-bezier(.45,0,.25,1)' : 'cubic-bezier(.65,0,.15,1)' }, { transform: S1, offset: (a + d) / all }, { transform: S1, offset: 1 }], { duration: all, iterations: Infinity });
+      an.startTime = rT0; rA.push(an);
+    });
+  }
   function set() { track.style.transform = 'translate3d(' + x.toFixed(2) + 'px,0,0)'; }
   function wrap() { if (setW > 0) { x = ((x % setW) - setW) % setW; if (x > 0) x -= setW; } }
   function frame(now) {
@@ -60,7 +101,8 @@
     if (setW > 0) {
       if (!drag) {
         var speed = innerWidth < 761 ? 55 : 80;
-        x += -(reduce ? 0 : speed) * dt + vx * dt; vx *= Math.pow(.03, dt); if (Math.abs(vx) < 1) vx = 0;
+        if (!hold) go1 = Math.min(1, go1 + dt / 1.2);
+        x += -(reduce ? 0 : speed * go1) * dt + vx * dt; vx *= Math.pow(.03, dt); if (Math.abs(vx) < 1) vx = 0;
         wrap(); set();
       }
     }
@@ -73,7 +115,7 @@
 
   car.addEventListener('pointerdown', function (e) {
     if (still) return;
-    drag = true; vx = 0; lastX = e.clientX; lastT = performance.now(); car.classList.add('drag');
+    hold = false; drag = true; vx = 0; lastX = e.clientX; lastT = performance.now(); car.classList.add('drag');
     try { car.setPointerCapture(e.pointerId); } catch (_) {}
   });
   car.addEventListener('pointermove', function (e) {
@@ -83,7 +125,7 @@
   });
   function up() { if (!drag) return; drag = false; car.classList.remove('drag'); vx = Math.max(-2500, Math.min(2500, vx)); start(); }
   car.addEventListener('pointerup', up); car.addEventListener('pointercancel', up);
-  __on(window, 'resize', function () { if (!still) measure(function () { clones(); watch(); }); });
+  __on(window, 'resize', function () { if (!still) measure(function () { clones(); watch(); reels(); }); });
   build(); start();
 
   /* ---- scroll: carrusel <-> info ---- */

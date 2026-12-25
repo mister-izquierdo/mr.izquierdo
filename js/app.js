@@ -237,8 +237,8 @@
   function page$(url) {
     var k = url.split('#')[0], c = pages[k]; if (c && performance.now() - c.t < 6e4) return c.p;
     var p = fetch(k, { credentials: 'same-origin' }).then(function (r) { if (!r.ok && r.status !== 404) throw 0; return r.text(); }).then(function (txt) {
-      var d = new DOMParser().parseFromString(txt, 'text/html'), im = d.querySelector('#track img,.card img');
-      if (im) { d._im = new Image(); d._im.src = coverOf(im); }
+      var d = new DOMParser().parseFromString(txt, 'text/html'), im = d.querySelector('#track img,.card img'), rl = d.querySelector('.reel');
+      if (im) { d._im = new Image(); d._im.src = rl ? rl.dataset.src + '1.webp' : coverOf(im); }
       return d;
     });
     p.catch(function () { delete pages[k]; }); pages[k] = { p: p, t: performance.now() }; return p;
@@ -319,6 +319,6 @@
   initPage(); toHash(location.href);
   /* en la portada, con todo ya cargado, se adelantan las primeras miniaturas de proyectos */
   if (page === 'land' && !isBot && !(navigator.connection && navigator.connection.saveData)) addEventListener('load', function () {
-    setTimeout(function () { page$(new URL('portfolio.html', location.href).href).then(function (d) { $$('.card img', d).slice(1, 4).forEach(function (im) { new Image().src = coverOf(im); }); }).catch(function () {}); }, 1200);
+    setTimeout(function () { page$(new URL('portfolio.html', location.href).href).then(function (d) { $$('.card img', d).slice(1, 4).forEach(function (im) { new Image().src = coverOf(im); }); }).catch(function () {}); }, html.classList.contains('intro') ? 5500 : 1200);
   });
 })();

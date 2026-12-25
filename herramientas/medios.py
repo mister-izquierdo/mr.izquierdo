@@ -11,7 +11,7 @@ for d in sorted(glob.glob(P + '/*/')):
     slug = os.path.basename(d.rstrip('/')); M[slug] = {}
     for f in sorted(os.listdir(d)):
         fp = os.path.join(d, f); e = f.lower().rsplit('.', 1)[-1]
-        if f.startswith(('rectangulo-', 'fija-')): continue
+        if f.startswith(('rectangulo-', 'fija-', 'r')): continue   # r1.webp, r2.webp... son las piezas de la recopilación
         if e in ('webp', 'jpg', 'jpeg', 'png'):
             M[slug][f] = list(Image.open(fp).size)
         elif e in ('mp4', 'webm'):

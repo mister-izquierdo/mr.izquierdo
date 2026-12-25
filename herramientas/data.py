@@ -187,6 +187,7 @@ UI.update({
  'l_q2': t('¿Para quién?', 'Who for?', 'Pour qui ?', '为谁服务？'),
  'l_a2': t('Para negocios en Madrid', 'For businesses in Madrid', 'Pour les entreprises à Madrid', '为马德里的企业'),
  'l_a2m': t('Negocios en Madrid', 'Businesses in Madrid', 'Entreprises à Madrid', '马德里的企业'),
+ 'l_role': t('Director Creativo', 'Creative Director', 'Directeur créatif', '创意总监'),
  'l_scroll': t('Desliza', 'Scroll', 'Fais défiler', '向下滑动'),
  's_title': t('Servicios', 'Services', 'Services', '服务'),
  's_ex': t('Ejemplo', 'Example', 'Exemple', '案例'),
@@ -313,6 +314,8 @@ PSEO = {
 # Qué se ve en cada imagen del carrusel (texto alternativo). Si añades una imagen y no está aquí, se usa "Proyecto: categoría, imagen N".
 # proyectos con una única imagen fija en vez de carrusel: archivo y tamaño para ordenador y para móvil
 STILL = {'voz-caballa': (('fija-pc.webp', 3042, 3000), ('fija-movil.webp', 1203, 2800))}
+# recopilación al inicio del carrusel: cuántas piezas (r1.webp, r2.webp...) y formato del soporte de cada proyecto
+REEL = {'maruja': (6, 1702, 2000), 'borras': (7, 1702, 2000), 'pica2': (7, 1702, 2000), 'bay': (6, 1702, 2000), 'atay': (6, 1702, 2000), 'chulapo': (7, 1464, 1824), 'bravas': (6, 1702, 2000), 'fragua': (6, 1702, 2000)}
 ALTS = {
  'voz-caballa': {
   'fija-pc.webp': t('Página de testimonios de la web Voz Caballa, con buscador, categorías y fichas', 'Testimonies page of the Voz Caballa website, with search, categories and cards', 'Page des témoignages du site Voz Caballa, avec recherche, catégories et fiches', 'Voz Caballa 网站的证言页面，含搜索、分类和卡片'),
