@@ -147,20 +147,27 @@
       if (y > 4 && y < iy - 4) go(y > iy * .4 ? iy : 0);
     }, 110);
   }, { passive: true });
-  /* ---- fichas: con ratón, cada una asoma su imagen (se descarga al acercarse, no antes) ----
+  /* ---- fichas: con ratón, cada una asoma su imagen (se descargan al bajar a la información, no antes) ----
      Va en una capa propia, por encima de la banda negra: en las primeras fichas la miniatura tapa la cabecera. */
   if (matchMedia('(hover:hover) and (pointer:fine)').matches && doc.querySelector('.fi')) (function () {
     var lay = doc.createElement('div'), now = null, pics = {}; lay.className = 'ftl'; lay.setAttribute('aria-hidden', 'true'); doc.getElementById('main').appendChild(lay);
     function place() { if (!now) return; var b = now.getBoundingClientRect(), i = pics[now.dataset.s]; i.style.height = b.height * 2.35 + 'px'; i.style.top = b.bottom - b.height * 2.35 + 'px'; }
-    [].forEach.call(doc.querySelectorAll('.fi'), function (a) {
+    function show(s) { if (now && now.dataset.s === s && pics[s].naturalWidth) { place(); pics[s].offsetWidth; pics[s].classList.add('in'); } }
+    function get(s, soon) {
+      if (pics[s]) return pics[s]; var i = pics[s] = new Image(); i.className = 'ft'; i.alt = ''; i.decoding = 'async'; i.fetchPriority = soon ? 'low' : 'high';
+      i.onload = function () { show(s); }; i.src = '/assets/proyectos/' + s + '/rectangulo-vertical.webp'; lay.appendChild(i); return i;
+    }
+    var fis = [].slice.call(doc.querySelectorAll('.fi'));
+    fis.forEach(function (a) {
       var s = a.dataset.s;
-      a.addEventListener('pointerenter', function () {
-        now = a; var i = pics[s], show = function () { if (now === a) { place(); i.offsetWidth; i.classList.add('in'); } };
-        if (i) return i.complete ? show() : 0;
-        i = pics[s] = new Image(); i.className = 'ft'; i.alt = ''; i.decoding = 'async'; i.onload = show; i.src = '/assets/proyectos/' + s + '/rectangulo-vertical.webp'; lay.appendChild(i); place();
-      });
+      a.addEventListener('pointerenter', function () { now = a; get(s); place(); show(s); });
       a.addEventListener('pointerleave', function () { if (now === a) now = null; pics[s] && pics[s].classList.remove('in'); });
     });
+    /* al empezar a bajar hacia la información se van trayendo todas, sin prisa, para que al pasar por encima salgan al instante */
+    if (!(navigator.connection && navigator.connection.saveData)) {
+      var pre = new IntersectionObserver(function (en) { if (en[0].isIntersecting) { pre.disconnect(); fis.forEach(function (a) { get(a.dataset.s, true).decode().catch(function () {}); }); } }, { rootMargin: '0px 0px -40px 0px' });
+      pre.observe(doc.getElementById('info')); __cleanup(function () { pre.disconnect(); });
+    }
     __on(window, 'scroll', place, { passive: true }); __on(window, 'resize', place);
   })();
   /* ---- fichas: el rosa entra en puntitos, de abajo arriba, y se va de arriba abajo ----
