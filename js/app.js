@@ -142,21 +142,53 @@
     cleanups.push(function () { io.disconnect(); io2 && io2.disconnect(); });
   }
 
+  /* ---------- el rosa entra en puntitos, de abajo arriba, y se va de arriba abajo ----------
+     Un lienzo diminuto (1 píxel = 1 punto) que el navegador amplía sin suavizar: casi no cuesta nada.
+     Lo usan las fichas de proyectos y las reseñas. Devuelve una función: 1 lo llena, 0 lo vacía. */
+  window.__px = function (a) {
+    var CELL = innerWidth < 761 ? 3 : 4, still = matchMedia('(prefers-reduced-motion:reduce)').matches, cv, cx, im, th, w = 0, h = 0, v = 0, to = 0, raf = 0, t0 = 0;
+    function draw() { for (var i = 0, d = im.data; i < th.length; i++) d[i * 4 + 3] = th[i] <= v && v > 0 ? 255 : 0; cx.putImageData(im, 0, 0); }
+    function fit() {
+      var W = Math.ceil(a.offsetWidth / CELL), H = Math.ceil(a.offsetHeight / CELL); if (!W || !H) return false; if (cv && W === w && H === h) return true;
+      w = W; h = H; if (!cv) { cv = doc.createElement('canvas'); cv.className = 'fp-x'; cv.setAttribute('aria-hidden', 'true'); a.insertBefore(cv, a.firstChild); cx = cv.getContext('2d'); }
+      cv.width = w; cv.height = h; cv.style.width = w * CELL + 'px'; cv.style.height = h * CELL + 'px'; im = cx.createImageData(w, h); th = new Float32Array(w * h);
+      for (var i = 0; i < th.length; i++) { th[i] = (1 - Math.floor(i / w) / h) * .55 + Math.pow(Math.random(), 1.5) * .45; im.data[i * 4] = 255; im.data[i * 4 + 1] = 113; im.data[i * 4 + 2] = 210; }
+      draw(); return true;
+    }
+    function step(now) {
+      var dt = Math.min(.05, (now - t0) / 1000); t0 = now; v = to > v ? Math.min(to, v + dt / .46) : Math.max(to, v - dt / .4);
+      draw(); raf = v === to ? 0 : requestAnimationFrame(step);
+    }
+    var ro = window.ResizeObserver && new ResizeObserver(function () { if (v) fit(); }); if (ro) ro.observe(a);
+    __cleanup(function () { cancelAnimationFrame(raf); if (ro) ro.disconnect(); });
+    return function (n) { n = n ? 1 : 0; if (n === to && cv) return; to = n; if (!n && !cv) return; if (!fit()) return; if (still) { v = to; draw(); } else if (!raf && v !== to) { t0 = performance.now(); raf = requestAnimationFrame(step); } };
+  };
+  /* el mismo efecto al pasar por encima, tocar o llegar con el teclado */
+  window.__pxHover = function (a) {
+    var go = __px(a), tp = 0;
+    a.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') go(1); else tp = setTimeout(function () { go(1); }, 70); });
+    ['pointerleave', 'pointercancel'].forEach(function (ev) { a.addEventListener(ev, function () { clearTimeout(tp); if (!a.classList.contains('go')) go(0); }); });
+    a.addEventListener('focus', function () { if (a.matches(':focus-visible')) go(1); }); a.addEventListener('blur', function () { go(0); });
+    __cleanup(function () { clearTimeout(tp); });
+  };
+
   /* ---------- por página: footer, dock sobre el footer, banda de cabecera ---------- */
   function initChrome() {
     var foot = $('#foot'), tbg = $('#topbg');
-    if (dock) dock.style.setProperty('--dy', '0px');
+    if (dock) { dock.style.setProperty('--dy', '0px'); dock.classList.remove('duck'); }
     if (tbg) tbg.style.opacity = '';
     if (tbg) tbg.classList.remove('blk');
     if (!foot) return;
-    var ticking = false, gap = 14, info = $('#info'), serv = page === 'about' && $('#servicios');
+    var ticking = false, gap = 14, info = $('#info'), serv = page === 'about' && $('#servicios'), bts = $$('.rvc,.rfb');
     /* en las fichas, la banda negra de la cabecera queda fija y enlaza con el pie, también negro */
     var filesUp = function () { var up = !!info && info.getBoundingClientRect().bottom <= 1; tbg.classList.toggle('blk', up); return up; };
     var upd = function () {
       ticking = false;
       var ft = foot.getBoundingClientRect().top, bottomRest = innerHeight - (parseFloat(getComputedStyle(dock).bottom) || 18);
       if (serv) setHead(serv.getBoundingClientRect().top < innerHeight * .62 ? 's_title' : 'dock_about');
-      dock.style.setProperty('--dy', Math.min(0, ft - bottomRest - gap) + 'px');
+      var dy = Math.min(0, ft - bottomRest - gap), dt = bottomRest + dy - dock.offsetHeight; dock.style.setProperty('--dy', dy + 'px');
+      /* la barra se aparta mientras un botón grande de reseñas pasa por su sitio, para que se lea */
+      dock.classList.toggle('duck', !dock.querySelector(':focus-visible') && bts.some(function (b) { var r = b.getBoundingClientRect(); return r.height && r.bottom > dt - 4 && r.top < bottomRest + dy; }));
       if (tbg) tbg.style.opacity = (page === 'about' || page === 'service' || page === 'reviews' ? ft > 70 : page === 'project' ? (filesUp() || scrollY > innerHeight * .45) : false) ? 1 : 0;
     };
     var req = function () { if (!ticking) { ticking = true; requestAnimationFrame(upd); } };

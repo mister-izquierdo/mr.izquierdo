@@ -8,16 +8,20 @@
   function el(t, c, x) { var e = doc.createElement(t); if (c) e.className = c; if (x) e.textContent = x; return e; }
   function web(u) { return /^https:\/\//.test(u || '') ? u : ''; }
   function nota(n) { return n.toLocaleString(LANG(), { minimumFractionDigits: 1, maximumFractionDigits: 1 }); }
-  /* fila de estrellas: se llenan hasta la que se señala; al salir vuelven a su valor */
-  function stars(box, get) {
-    var s = [].slice.call(box.querySelectorAll('svg')), p = s.map(function (e) { return e.parentNode; });
-    function paint(v, hot) { box.classList.toggle('hot', !!hot); s.forEach(function (e, i) { e.style.setProperty('--f', Math.max(0, Math.min(1, v - i))); }); }
-    p.forEach(function (e, i) { e.addEventListener('pointerenter', function (ev) { if (ev.pointerType === 'mouse') paint(i + 1, true); }); e.addEventListener('focusin', function () { if (e.matches('a:focus-visible')) paint(i + 1, true); }); });
-    var back = function () { paint(get(), false); }; box.addEventListener('pointerleave', back); box.addEventListener('focusout', back); back(); return back;
+  /* fila de estrellas. La media se ve en negro; lo que se señala o se elige, en rosa y por puntitos (__px, en app.js) */
+  function stars(box, get, pick) {
+    var p = [].filter.call(box.children, function (e) { return e.querySelector('svg'); }), px = p.map(function (e) {
+      var s = e.querySelector('svg'), c = s.firstElementChild.cloneNode(), i = el('i', 'rvx'); c.setAttribute('class', 'f'); s.appendChild(c); i.setAttribute('aria-hidden', 'true'); e.insertBefore(i, s); return __px(i);
+    }), tp = 0;
+    function paint(v, hot) { p.forEach(function (e, i) { e.style.setProperty('--f', hot ? 0 : Math.max(0, Math.min(1, v - i))); px[i](hot && v > i); }); }
+    p.forEach(function (e, i) {
+      e.addEventListener('pointerenter', function (ev) { clearTimeout(tp); if (ev.pointerType === 'mouse') paint(i + 1, true); else if (!pick) tp = setTimeout(function () { paint(i + 1, true); }, 70); });
+      e.addEventListener('focusin', function () { if (e.matches('a:focus-visible')) paint(i + 1, true); });
+    });
+    var back = function () { clearTimeout(tp); paint(get(), !!pick); }; ['pointerleave', 'pointercancel', 'focusout'].forEach(function (ev) { box.addEventListener(ev, back); }); __cleanup(function () { clearTimeout(tp); });
+    back(); return back;
   }
-  s0(doc.querySelectorAll('.rvs svg'));
-  /* cada estrella lleva una copia rosa o negra recortada a su valor (--f) */
-  function s0(l) { [].forEach.call(l, function (s) { var c = s.firstElementChild.cloneNode(); c.setAttribute('class', 'f'); s.appendChild(c); }); }
+  sec.classList.add('px'); if (form) form.classList.add('px'); [].forEach.call(doc.querySelectorAll('.rvc,.rfb'), __pxHover);
   var repaint = stars(top, function () { return data && data.total ? data.media : 0; });
   function item(r, g) {
     var li = el('li', 'rvi'), who = el('p', 'rvw'), st = el('span', 'rvk', '★★★★★'.slice(0, r.estrellas)); st.setAttribute('role', 'img'); st.setAttribute('aria-label', r.estrellas + ' ' + T(r.estrellas > 1 ? 'r_stars' : 'r_star'));
@@ -54,7 +58,8 @@
   var F = form.elements, err = doc.getElementById('rfe'), lab = doc.getElementById('rfb'), busy = false, wid = null, tk = '', wait = [];
   function val() { var c = form.querySelector('[name=e]:checked'); return c ? +c.value : 0; }
   var q = +new URLSearchParams(location.search).get('e'); if (q >= 1 && q <= 5) form.querySelector('[name=e][value="' + Math.round(q) + '"]').checked = true;
-  var rp = stars(form.querySelector('.rfs'), val); form.addEventListener('change', rp);
+  var rp = stars(form.querySelector('.rfs'), val, true); form.addEventListener('change', rp);
+  [].forEach.call(form.querySelectorAll('.rfl'), function (l) { var go = __px(l); l.addEventListener('focusin', function () { go(1); }); l.addEventListener('focusout', function () { go(0); }); });
   var ta = F.texto; function grow() { ta.style.height = 'auto'; ta.style.height = ta.scrollHeight + 2 + 'px'; } ta.addEventListener('input', grow);
   /* el antispam se descarga solo cuando alguien va a escribir de verdad */
   function guard() {

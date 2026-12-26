@@ -170,32 +170,9 @@
     }
     __on(window, 'scroll', place, { passive: true }); __on(window, 'resize', place);
   })();
-  /* ---- fichas: el rosa entra en puntitos, de abajo arriba, y se va de arriba abajo ----
-     Un lienzo diminuto por ficha (1 píxel = 1 punto) que el navegador amplía sin suavizar: casi no cuesta nada. */
-  var fb = doc.querySelector('.files'), CELL = innerWidth < 761 ? 3 : 4, PINK = [255, 113, 210];
-  if (fb && !reduce) {
-    fb.classList.add('px');
-    [].forEach.call(fb.querySelectorAll('.fi'), function (a) {
-      var cv, cx, im, th, w = 0, h = 0, v = 0, to = 0, raf2 = 0, t0 = 0;
-      function fit() {
-        var W = Math.ceil(a.offsetWidth / CELL), H = Math.ceil(a.offsetHeight / CELL); if (cv && W === w && H === h) return;
-        w = W; h = H; if (!cv) { cv = doc.createElement('canvas'); cv.className = 'fp-x'; cv.setAttribute('aria-hidden', 'true'); a.insertBefore(cv, a.firstChild); cx = cv.getContext('2d'); }
-        cv.width = w; cv.height = h; cv.style.width = w * CELL + 'px'; cv.style.height = h * CELL + 'px'; im = cx.createImageData(w, h); th = new Float32Array(w * h);
-        for (var i = 0; i < th.length; i++) { th[i] = (1 - Math.floor(i / w) / h) * .55 + Math.pow(Math.random(), 1.5) * .45; im.data[i * 4] = PINK[0]; im.data[i * 4 + 1] = PINK[1]; im.data[i * 4 + 2] = PINK[2]; }
-      }
-      function step(now) {
-        var dt = Math.min(.05, (now - t0) / 1000); t0 = now; v = to > v ? Math.min(to, v + dt / .46) : Math.max(to, v - dt / .4);
-        for (var i = 0, d = im.data; i < th.length; i++) d[i * 4 + 3] = th[i] <= v && v > 0 ? 255 : 0;
-        cx.putImageData(im, 0, 0); raf2 = v === to ? 0 : requestAnimationFrame(step);
-      }
-      function go2(n) { fit(); to = n; if (!raf2 && v !== to) { t0 = performance.now(); raf2 = requestAnimationFrame(step); } }
-      var tp = 0;
-      a.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') go2(1); else tp = setTimeout(function () { go2(1); }, 70); });
-      ['pointerleave', 'pointercancel'].forEach(function (ev) { a.addEventListener(ev, function () { clearTimeout(tp); if (!a.classList.contains('go')) go2(0); }); });
-      a.addEventListener('focus', function () { if (a.matches(':focus-visible')) go2(1); }); a.addEventListener('blur', function () { go2(0); });
-      __cleanup(function () { cancelAnimationFrame(raf2); clearTimeout(tp); });
-    });
-  }
+  /* ---- fichas: el rosa entra en puntitos (el efecto está en app.js) ---- */
+  var fb = doc.querySelector('.files');
+  if (fb && !reduce) { fb.classList.add('px'); [].forEach.call(fb.querySelectorAll('.fi'), __pxHover); }
 
   /* ---- "¿Más proyectos?": cursor fantasma que hace click en el icono de proyectos del dock ---- */
   var gm = doc.getElementById('ghostm'), mr = doc.querySelector('#dock a[data-cur=proj]');
