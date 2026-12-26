@@ -1,0 +1,19 @@
+# Servidor de reseñas de mrizquierdo.com. Aquí NO va ninguna clave: las secretas se guardan cifradas en Cloudflare con
+#   npx wrangler secret put TURNSTILE_SECRET | ADMIN_KEY | SAL | GOOGLE_KEY
+name = "mrizquierdo-resenas"
+main = "worker.js"
+compatibility_date = "2026-10-01"
+workers_dev = true
+
+[vars]
+ORIGENES = "https://mrizquierdo.com,https://www.mrizquierdo.com"
+HOSTS = "mrizquierdo.com,www.mrizquierdo.com"
+# "0": las reseñas limpias se publican al momento y las sospechosas esperan revisión. "1": todas esperan tu visto bueno.
+MODERAR = "0"
+# identificador público de la ficha de Google Maps (vacío = sin reseñas de Google)
+PLACE_ID = "ChIJH74j2U--WgURHl_gzimYUP4"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "mrizquierdo-resenas"
+database_id = "624f06e1-5312-4e8f-91b9-bc874c93eb1e"

@@ -94,10 +94,10 @@ UI = {
               'Alex Izquierdo, directeur créatif indépendant, graphiste et monteur vidéo. Je construis des marques sans jouer sur le prix.',
               'Alex Izquierdo，独立创意总监、平面设计师与视频剪辑师。我做品牌，不靠价格竞争。'),
  'm_contact': t('Contacto | Mr. Izquierdo', 'Contact | Mr. Izquierdo', 'Contact | Mr. Izquierdo', '联系 | Mr. Izquierdo'),
- 'd_contact': t('Habla con Mr. Izquierdo: llama o escribe por WhatsApp al +34 648 74 97 85 o envía un e-mail a info.mr.izquierdo@gmail.com.',
-                'Talk to Mr. Izquierdo: call or message on WhatsApp at +34 648 74 97 85 or email info.mr.izquierdo@gmail.com.',
-                'Parle à Mr. Izquierdo : appelle ou écris sur WhatsApp au +34 648 74 97 85 ou envoie un e-mail à info.mr.izquierdo@gmail.com.',
-                '联系 Mr. Izquierdo：拨打或通过 WhatsApp 联系 +34 648 74 97 85，或发送邮件至 info.mr.izquierdo@gmail.com。'),
+ 'd_contact': t('Habla con Mr. Izquierdo: llama o escribe por WhatsApp al +34 648 74 97 85 o envíale un e-mail.',
+                'Talk to Mr. Izquierdo: call or message on WhatsApp at +34 648 74 97 85 or send an email.',
+                'Parle à Mr. Izquierdo : appelle ou écris sur WhatsApp au +34 648 74 97 85 ou envoie un e-mail.',
+                '联系 Mr. Izquierdo：拨打或通过 WhatsApp 联系 +34 648 74 97 85，或发送电子邮件。'),
 }
 
 CAT = {
@@ -549,3 +549,49 @@ SERVICE_DATA = {'rrss': RRSS, 'web': WEB, 'brand': BRAND, 'camp': CAMP}
 CAT_SERVICE = {'rebranding': 'brand', 'branding': 'brand', 'brand_rrss': 'brand', 'rrss_gd': 'rrss', 'web': 'web'}
 UI['s_more'] = t('También hago', 'I also do', 'Je fais aussi', '我还做')
 JOB = t('Director creativo y diseñador gráfico', 'Creative Director & Graphic Designer', 'Directeur créatif et graphiste', '创意总监与平面设计师')
+
+# ---- reseñas, 404 y analítica. Estos tres valores son públicos; las claves secretas viven solo en Cloudflare (servidor/LEEME.md)
+RESENAS_API = 'https://mrizquierdo-resenas.mrizquierdo.workers.dev'      # dirección del servidor de reseñas (sin barra al final). Vacío: el apartado no se muestra
+TURNSTILE_KEY = '0x4AAAAAAHC_xboeOY_jW-ky'    # clave pública del antispam (Turnstile)
+MAPS = 'https://www.google.com/maps?cid=18325314189102440222'                 # ficha de Google Maps
+MAPS_RESENA = 'https://g.page/r/CR5f4M4pmFD-EBM/review'                       # enlace oficial para escribir allí
+ANALITICA = '0accec841afb433f99b007c39918cac4'        # identificador público de Cloudflare Web Analytics (sin cookies). Vacío: sin analítica
+UI.update({
+ 'nf_t': t('Esta página no existe.', 'This page does not exist.', "Cette page n'existe pas.", '该页面不存在。'),
+ 'nf_b': t('Los proyectos sí.', 'The projects do.', 'Les projets, si.', '但作品真实存在。'),
+ 'nf_a': t('Inicio', 'Home', 'Accueil', '首页'),
+ 'r_h': t('Reseñas', 'Reviews', 'Avis', '评价'),
+ 'r_cta': t('Escribe tu reseña', 'Write your review', 'Écris ton avis', '写下你的评价'),
+ 'r_all': t('Ver todas', 'See all', 'Tout voir', '查看全部'),
+ 'r_none': t('Aún no hay ninguna. La primera puede ser la tuya.', 'None yet. The first one could be yours.', "Il n'y en a pas encore. Le premier peut être le tien.", '还没有评价。第一条可以由你来写。'),
+ 'r_one': t('reseña', 'review', 'avis', '条评价'), 'r_many': t('reseñas', 'reviews', 'avis', '条评价'),
+ 'r_star': t('estrella', 'star', 'étoile', '星'), 'r_stars': t('estrellas', 'stars', 'étoiles', '星'),
+ 'r_off': t('Ahora mismo no se pueden cargar. Prueba en un rato.', 'They cannot be loaded right now. Try again in a while.', "Impossible de les charger pour l'instant. Réessaie plus tard.", '暂时无法加载，请稍后再试。'),
+ 'r_q': t('¿Cuántas estrellas?', 'How many stars?', "Combien d'étoiles ?", '几颗星？'),
+ 'r_name': t('Tu nombre', 'Your name', 'Ton nom', '你的名字'),
+ 'r_proj': t('Tu negocio o proyecto (si quieres)', 'Your business or project (optional)', 'Ton entreprise ou projet (facultatif)', '你的公司或项目（选填）'),
+ 'r_text': t('¿Qué tal fue trabajar conmigo?', 'How was working with me?', "C'était comment de travailler avec moi ?", '与我合作感觉如何？'),
+ 'r_ok': t('He trabajado con Mr. Izquierdo y acepto que se publique mi nombre con la reseña.', 'I have worked with Mr. Izquierdo and agree to have my name published with the review.', "J'ai travaillé avec Mr. Izquierdo et j'accepte que mon nom soit publié avec l'avis.", '我曾与 Mr. Izquierdo 合作，并同意将我的名字与评价一同公开。'),
+ 'r_send': t('Publicar', 'Publish', 'Publier', '发布'), 'r_wait': t('Enviando', 'Sending', 'Envoi', '发送中'),
+ 'r_pv': t('Qué pasa con tus datos', 'What happens to your data', 'Que deviennent tes données', '你的数据如何处理'),
+ 'r_pt': t('Los guarda Alex Izquierdo (Mr. Izquierdo) solo para publicar tu reseña: nombre, negocio, estrellas y texto. Están en Cloudflare, que también comprueba que no eres un robot. No se guarda tu IP ni se usan cookies de publicidad. Se publican las buenas y las malas; no se comprueba una a una que el autor sea cliente, y se retiran el spam y los insultos. Para cambiarla o borrarla, escríbeme. También puedes reclamar en aepd.es.',
+           'Alex Izquierdo (Mr. Izquierdo) keeps them only to publish your review: name, business, stars and text. They are stored at Cloudflare, which also checks you are not a robot. Your IP is not stored and there are no advertising cookies. Good and bad reviews are both published; authors are not individually verified as clients, and spam and insults are removed. To change or delete yours, write to me. You can also complain at aepd.es.',
+           "Alex Izquierdo (Mr. Izquierdo) les garde uniquement pour publier ton avis : nom, entreprise, étoiles et texte. Elles sont chez Cloudflare, qui vérifie aussi que tu n'es pas un robot. Ton IP n'est pas conservée et il n'y a pas de cookies publicitaires. Les bons et les mauvais avis sont publiés ; on ne vérifie pas un par un que l'auteur est client, et le spam et les insultes sont retirés. Pour modifier ou supprimer le tien, écris-moi. Tu peux aussi saisir aepd.es.",
+           'Alex Izquierdo（Mr. Izquierdo）仅为发布你的评价而保存：姓名、公司、星级和文字。数据存放在 Cloudflare，它也会验证你不是机器人。不保存你的 IP，也不使用广告 Cookie。好评差评都会发布；我们不逐一核实作者是否为客户，垃圾信息和辱骂会被移除。如需修改或删除，请写信给我。你也可以向 aepd.es 投诉。'),
+ 'r_done': t('Gracias. Ya está publicada.', 'Thank you. It is live.', "Merci. C'est publié.", '谢谢。已发布。'),
+ 'r_rev': t('Gracias. La reviso y la publico.', 'Thank you. I will check it and publish it.', 'Merci. Je la relis et je la publie.', '谢谢。审核后即会发布。'),
+ 'r_goo': t('Copiar y ponerla también en Google', 'Copy it and post it on Google too', 'Copier et la mettre aussi sur Google', '复制并同时发布到 Google'),
+ 'r_or': t('O escríbela en Google', 'Or write it on Google', 'Ou écris-le sur Google', '或在 Google 上评价'),
+ 'r_gsee': t('Verla en Google', 'See it on Google', 'Voir sur Google', '在 Google 上查看'),
+ 'e_estrellas': t('Elige las estrellas.', 'Choose the stars.', 'Choisis les étoiles.', '请选择星级。'),
+ 'e_nombre': t('Falta tu nombre.', 'Your name is missing.', 'Il manque ton nom.', '请填写名字。'),
+ 'e_proyecto': t('Ese nombre de proyecto es muy largo.', 'That project name is too long.', 'Ce nom de projet est trop long.', '项目名称太长。'),
+ 'e_texto': t('Cuéntame un poco más: al menos 15 letras.', 'Tell me a bit more: at least 15 characters.', "Dis-m'en un peu plus : au moins 15 caractères.", '请多写一点：至少 5 个字。'),
+ 'e_acepta': t('Falta marcar la casilla.', 'Please tick the box.', 'Il faut cocher la case.', '请勾选方框。'),
+ 'e_robot': t('No he podido comprobar que no eres un robot. Prueba otra vez.', 'I could not check that you are not a robot. Try again.', "Je n'ai pas pu vérifier que tu n'es pas un robot. Réessaie.", '无法验证你不是机器人，请重试。'),
+ 'e_limite': t('Ya has enviado varias. Prueba mañana.', 'You have already sent several. Try tomorrow.', 'Tu en as déjà envoyé plusieurs. Réessaie demain.', '你已提交多次，请明天再试。'),
+ 'e_repetida': t('Esa reseña ya está enviada.', 'That review has already been sent.', 'Cet avis a déjà été envoyé.', '该评价已提交。'),
+ 'e_x': t('No se ha podido enviar. Tu texto sigue aquí: prueba en un rato.', 'It could not be sent. Your text is still here: try again in a while.', "L'envoi a échoué. Ton texte est toujours là : réessaie plus tard.", '发送失败。你的文字仍在这里，请稍后再试。'),
+ 'm_rev': t('Reseñas de clientes | Mr. Izquierdo, diseñador en Madrid', 'Client reviews | Mr. Izquierdo, designer in Madrid', 'Avis clients | Mr. Izquierdo, designer à Madrid', '客户评价 | Mr. Izquierdo，马德里设计师'),
+ 'd_rev': t('Lo que cuentan quienes han trabajado con Mr. Izquierdo, director creativo y diseñador gráfico en Madrid. Lee las reseñas y escribe la tuya.', 'What people who have worked with Mr. Izquierdo, creative director and graphic designer in Madrid, have to say. Read the reviews and write yours.', 'Ce que racontent ceux qui ont travaillé avec Mr. Izquierdo, directeur créatif et graphiste à Madrid. Lis les avis et écris le tien.', '与马德里创意总监兼平面设计师 Mr. Izquierdo 合作过的人怎么说。阅读评价并写下你的评价。'),
+})

@@ -4,7 +4,9 @@
 import json, os, html, re, datetime, hashlib
 from data import *
 # el correo abre un mensaje nuevo en Gmail con la dirección ya puesta (en móvil, app.js usa la app de correo)
-GMAIL = 'https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=' + MAIL
+# Contra el correo basura: la dirección no aparece escrita en ningún HTML; va del revés en data-mail y app.js la recompone.
+MAILX = MAIL[::-1]; MAILT = MAIL.replace('@', ' (at) ')
+def maila(cls='', txt=None, more=''): return f'<a{cls} href="{BASE}contacto.html" data-mail="{MAILX}"{more}>{txt}</a>' if txt else f'<a{cls} href="{BASE}contacto.html" data-mail="{MAILX}" data-mt{more}>{MAILT}</a>'
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 E = html.escape
 TODAY = datetime.date.today().isoformat()
@@ -40,7 +42,8 @@ D = dict(UI={k: v for k, v in UI.items()}, CAT=CAT, PROJECTS=[])
 for p in PROJECTS:
     D['PROJECTS'].append(dict(slug=p['slug'], name=p['name'], year=p['year'], cat=CAT[p['cat']], desc=p['desc'],
         progs={l: progs_txt(p['progs'], l) for l in L}, role={l: role_txt(p['role'], l) for l in L}))
-D['LINKS'] = dict(phone=PHONE, mail=MAIL, insta=INSTA, tiktok=TIKTOK)
+D['LINKS'] = dict(phone=PHONE, insta=INSTA, tiktok=TIKTOK)
+D['RV'] = dict(api=RESENAS_API, key=TURNSTILE_KEY, maps=MAPS_RESENA); D['CF'] = ANALITICA
 w('js/data.js', '/* Generado por herramientas/build.py a partir de data.py. No editar a mano. */\nwindow.D=' + json.dumps(D, ensure_ascii=False, separators=(',', ':')) + ';\n')
 
 # ---- imágenes: se leen de js/slides.js y js/media.js para que también estén en el HTML (buscadores y carga más rápida)
@@ -142,16 +145,27 @@ def shell(idx, path='', lab='portfolio'):
 def scripts(more=()):
     return f'<script src="{ver("js/data.js")}"></script>\n<script src="{ver("js/app.js")}" defer></script>\n<script src="{ver("js/sound.js")}" defer></script>\n' + ''.join(f'<script src="{ver(f"js/{m}.js")}" data-pg="{m}" defer></script>\n' for m in more)
 ARW = '<i aria-hidden="true"><svg viewBox="0 0 10 10"><path d="M.8 9.2 9.2.8M2.4.8h6.8v6.8"/></svg></i>'
+STAR = '<svg viewBox="0 0 100 96" aria-hidden="true"><path d="M50 3 61.5 37 97.5 37.5 68.7 59 79.4 93.3 50 72.5 20.6 93.3 31.3 59 2.5 37.5 38.5 37Z"/></svg>'
+def RVF(): return f'<br><a href="{BASE}resenas.html" data-i="r_h">{ui("r_h")}</a>' if RESENAS_API else ''
+def reviews(h):
+    # reseñas detrás de las fichas: las trae js/resenas.js. Cada estrella lleva a escribir una con esa nota ya puesta
+    if not RESENAS_API: return ''
+    st = ''.join(f'<a href="{BASE}resenas.html?e={i}#escribir" data-cur="click" data-cur-text="{i} {E(ui("r_stars" if i > 1 else "r_star"))}" aria-label="{E(ui("r_cta"))}: {i} {E(ui("r_stars" if i > 1 else "r_star"))}">{STAR}</a>' for i in range(1, 6))
+    return f'''<section class="rv" id="resenas"{'' if h == 1 else ' data-max="3"'}><div class="rvh"><h{h} class="rvt" data-i="r_h">{ui('r_h')}</h{h}><p class="rvn" id="rvn"></p></div>
+<div class="rvs" id="rvs">{st}</div>
+<ul class="rvl" id="rvl"></ul><p class="rve" id="rve" role="status"></p>
+<p class="rvb"><a class="fi rvc" href="{BASE}resenas.html#escribir" data-cur="click"><span class="fn" data-i="r_cta">{ui('r_cta')}</span>{ARW}</a></p></section>
+'''
 def foot():
     # pastillas de servicios sobre el nombre: textos en data.py (fp_*), posición en style.css (.fp-*)
     pills = ''.join(f'<a class="fp fp-{k}" href="{BASE}{SERVICE_PAGE[k]}" data-cur="click"><span data-i="fp_{k}">{ui("fp_" + k)}</span>{ARW}</a>' for k in ('brand', 'rrss', 'camp', 'web'))
     return f'''<footer class="foot" id="foot"><div class="fhead"><div class="fbig" id="fbig" data-cur="me" aria-hidden="true">Izquierdo</div><nav class="fps" data-i-aria="f_h2" aria-label="{E(ui('f_h2'))}">{pills}</nav></div>
-<div class="flinks"><a href="https://wa.me/{PHONE[1:]}" target="_blank" rel="noopener">Whatsapp{ARW}</a><a href="{INSTA}" target="_blank" rel="noopener">Instagram{ARW}</a><a href="{TIKTOK}" target="_blank" rel="noopener">TikTok{ARW}</a><a href="{GMAIL}" target="_blank" rel="noopener" data-mail="{MAIL}">E-mail{ARW}</a></div>
-<div class="fcols"><div><h2 data-i="f_h1">{ui('f_h1')}</h2><p data-ih="f_1">{ui('f_1')}</p></div><div><h2 data-i="f_h2">{ui('f_h2')}</h2><p data-ih="f_2">{ui('f_2')}</p></div><div><h2 data-i="f_h3">{ui('f_h3')}</h2><p><a href="{GMAIL}" target="_blank" rel="noopener" data-mail="{MAIL}">{MAIL}</a><br><a href="tel:{PHONE}">+34 648 74 97 85</a><br><a href="{INSTA}" target="_blank" rel="noopener">Instagram</a></p></div><div><h2 data-i="f_h4">{ui('f_h4')}</h2><p data-ih="f_4">{ui('f_4')}</p></div></div></footer>
+<div class="flinks"><a href="https://wa.me/{PHONE[1:]}" target="_blank" rel="noopener">Whatsapp{ARW}</a><a href="{INSTA}" target="_blank" rel="noopener">Instagram{ARW}</a><a href="{TIKTOK}" target="_blank" rel="noopener">TikTok{ARW}</a>{maila(txt="E-mail" + ARW)}</div>
+<div class="fcols"><div><h2 data-i="f_h1">{ui('f_h1')}</h2><p data-ih="f_1">{ui('f_1')}</p></div><div><h2 data-i="f_h2">{ui('f_h2')}</h2><p data-ih="f_2">{ui('f_2')}</p></div><div><h2 data-i="f_h3">{ui('f_h3')}</h2><p>{maila()}<br><a href="tel:{PHONE}">+34 648 74 97 85</a><br><a href="{INSTA}" target="_blank" rel="noopener">Instagram</a>{RVF()}</p></div><div><h2 data-i="f_h4">{ui('f_h4')}</h2><p data-ih="f_4">{ui('f_4')}</p></div></div></footer>
 '''
 def person():
     return {"@type": "Person", "@id": SITE + "/#alex", "name": "Alex Izquierdo", "alternateName": "Mr. Izquierdo", "jobTitle": JOB[CUR],
-          "url": SITE + "/", "email": MAIL, "telephone": "+34 648 74 97 85", "sameAs": [INSTA, TIKTOK],
+          "url": SITE + "/", "telephone": "+34 648 74 97 85", "sameAs": [INSTA, TIKTOK],
           "address": {"@type": "PostalAddress", "addressLocality": "Madrid", "postalCode": "28015", "addressCountry": "ES"},
           "knowsAbout": ["Branding", "Rebranding", "Social media campaigns", "Graphic design", "Web design", "Video editing"]}
 def business():
@@ -159,7 +173,7 @@ def business():
             **({"url": SITE + BASE + SERVICE_PAGE[k]} if k in SERVICE_PAGE else {})}} for k, _ in SERVICES]
     return {"@type": "ProfessionalService", "@id": SITE + "/#negocio", "name": "Mr. Izquierdo", "alternateName": "Alex Izquierdo",
             "description": UI['d_home'][CUR], "url": SITE + BASE, "image": SITE + "/assets/og-image.jpg", "logo": SITE + "/assets/icon-512.png",
-            "telephone": "+34 648 74 97 85", "email": MAIL, "sameAs": [INSTA, TIKTOK], "founder": {"@id": SITE + "/#alex"},
+            "telephone": "+34 648 74 97 85", "sameAs": [INSTA, TIKTOK, MAPS], "hasMap": MAPS, "founder": {"@id": SITE + "/#alex"},
             "address": {"@type": "PostalAddress", "addressLocality": "Madrid", "postalCode": "28015", "addressCountry": "ES"},
             "areaServed": [{"@type": "City", "name": "Madrid"}, {"@type": "Country", "name": "España"}],
             "knowsLanguage": ["es", "en", "fr", "zh"], "serviceType": [UI['s_' + k][CUR] for k, _ in SERVICES],
@@ -282,12 +296,33 @@ def gen_lang(l):
 {shell(3, 'contacto.html', 'dock_contact')}<main class="contact" id="main"><h1 class="sr">{ui('dock_contact')} · Mr. Izquierdo</h1>
 <div class="tel" aria-hidden="true"><video id="telv" autoplay muted loop playsinline preload="auto" disablepictureinpicture tabindex="-1"><source src="/assets/tel.webm" type="video/webm"></video></div>
 <div class="cb"><p class="lab" data-i="c_call">{ui('c_call')}</p><button class="big" id="phoneBtn" type="button" aria-haspopup="dialog">{PHONE_TXT}</button></div>
-<div class="cb"><p class="lab" data-i="c_write">{ui('c_write')}</p><a class="big" href="{GMAIL}" target="_blank" rel="noopener" data-mail="{MAIL}">{MAIL}</a></div>
+<div class="cb"><p class="lab" data-i="c_write">{ui('c_write')}</p>{maila(' class="big"')}</div>
 <div class="pop" id="pop" role="dialog" aria-modal="true" hidden><div class="pop-in"><a class="pill" href="https://wa.me/{PHONE[1:]}" target="_blank" rel="noopener" data-i="c_wa">{ui('c_wa')}</a><a class="pill" href="tel:{PHONE}" data-i="c_tel">{ui('c_tel')}</a><button class="pill ghostb" type="button" id="popx" data-i="c_close">{ui('c_close')}</button></div></div>
 </main>
 {scripts(['contact'])}</body></html>
 '''
     w(out('contacto.html'), h)
+
+    # ---- Reseñas
+    if RESENAS_API:
+        h = head(ui('m_rev'), ui('d_rev'), 'resenas.html', ld(ctx(person(), business(), {"@type": "WebPage", "name": ui('m_rev'), "url": SITE + BASE + "resenas.html", "about": {"@id": SITE + "/#negocio"}})))
+        rad = ''.join(f'<label data-cur="click" data-cur-text="{i} {E(ui("r_stars" if i > 1 else "r_star"))}"><input class="sr" type="radio" name="e" value="{i}" aria-label="{i} {E(ui("r_stars" if i > 1 else "r_star"))}">{STAR}</label>' for i in range(1, 6))
+        h += f'''<body data-page="reviews" data-root="/">
+{shell(2, 'resenas.html', 'r_h')}<main class="rvp" id="main">{reviews(1)}
+<form class="rf" id="escribir" novalidate><h2 class="rvt" data-i="r_cta">{ui('r_cta')}</h2>
+<fieldset class="rvs rfs"><legend class="sr" data-i="r_q">{ui('r_q')}</legend>{rad}</fieldset>
+<label class="rfl"><span data-i="r_name">{ui('r_name')}</span><input name="nombre" type="text" maxlength="60" autocomplete="name" required></label>
+<label class="rfl"><span data-i="r_proj">{ui('r_proj')}</span><input name="proyecto" type="text" maxlength="60" autocomplete="organization"></label>
+<label class="rfl"><span data-i="r_text">{ui('r_text')}</span><textarea name="texto" rows="3" maxlength="1000" required></textarea></label>
+<label class="rfw" aria-hidden="true">Web<input name="web" type="text" tabindex="-1" autocomplete="off"></label>
+<label class="rfk" data-cur="click"><input name="acepta" type="checkbox" required><i aria-hidden="true"></i><span data-i="r_ok">{ui('r_ok')}</span></label>
+<div id="rft"></div><p class="rfe" id="rfe" role="alert"></p>
+<button class="fi rfb" type="submit" data-cur="click"><span class="fn" id="rfb" data-i="r_send">{ui('r_send')}</span>{ARW}</button>
+<p class="rfg"><a href="{MAPS_RESENA}" target="_blank" rel="noopener" data-cur="click"><span data-i="r_or">{ui('r_or')}</span>{ARW}</a></p>
+<details class="rfp"><summary data-cur="click" data-i="r_pv">{ui('r_pv')}</summary><p data-i="r_pt">{ui('r_pt')}</p></details></form></main>
+{foot()}{scripts(['resenas'])}</body></html>
+'''
+        w(out('resenas.html'), h)
 
     # ---- Proyectos
     for p in PROJECTS:
@@ -312,10 +347,10 @@ def gen_lang(l):
 <div class="ghost fx" id="ghostm" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26"><path d="M3 2.5v17l4.6-4.3 3.2 7.2 2.8-1.2-3.1-7h6.3z"/></svg><span data-i="more">{ui('more')}</span></div>
 <section class="info" id="info"><div class="mhead"><h2 class="mt">{E(p['name'])}</h2>{meta}</div><p class="desc" data-f="desc">{E(dd)}</p>{desc_link(p)}</section>
 </div>
-{files(p)}</main>
+{files(p)}{reviews(2)}</main>
 {foot()}<script src="{ver('js/slides.js')}" data-pg="slides"></script>
 <script src="{ver('js/media.js')}" data-pg="media"></script>
-{scripts(['project'])}</body></html>
+{scripts(['project'] + (['resenas'] if RESENAS_API else []))}</body></html>
 '''
         w(out(f'proyectos/{s}.html'), h)
 
@@ -325,13 +360,15 @@ for l in L: gen_lang(l)
 CUR = 'es'; BASE = '/'
 h = head('404 | Mr. Izquierdo', ui('nf_t'), '404.html', noindex=True)
 h += f'''<body data-page="nf" data-root="/">
-{shell(0)}<main class="nf" id="main"><h1 data-i="nf_t">{ui('nf_t')}</h1><a class="pill" href="/" data-i="nf_a">{ui('nf_a')}</a></main>
-{scripts()}</body></html>
+{shell(0)}<main class="nf" id="main"><h1 class="sr">404</h1><div class="nfn" aria-hidden="true"><span>4</span><a class="nfo" id="nfo" href="/portfolio.html" tabindex="-1" data-cur="proj"></a><span>4</span></div>
+<p class="nft"><span data-i="nf_t">{ui('nf_t')}</span> <span data-i="nf_b">{ui('nf_b')}</span></p>
+<nav class="nfl"><a class="fi" href="/" data-root="" data-cur="land"><span class="fn" data-i="nf_a">{ui('nf_a')}</span></a><a class="fi" href="/portfolio.html" data-cur="proj"><span class="fn" data-i="dock_home2">{ui('dock_home2')}</span></a><a class="fi" href="/contacto.html" data-cur="contact"><span class="fn" data-i="dock_contact">{ui('dock_contact')}</span></a></nav></main>
+{scripts(['nf'])}</body></html>
 '''
 w('404.html', h)
 
 # ---- SEO / varios
-pages = ['', 'portfolio.html', 'sobre-mi.html'] + list(SERVICE_PAGE.values()) + ['contacto.html'] + [f"proyectos/{p['slug']}.html" for p in PROJECTS]
+pages = ['', 'portfolio.html', 'sobre-mi.html'] + list(SERVICE_PAGE.values()) + ['contacto.html'] + (['resenas.html'] if RESENAS_API else []) + [f"proyectos/{p['slug']}.html" for p in PROJECTS]
 def alts(pg): return ''.join(f'<xhtml:link rel="alternate" hreflang="{l}" href="{SITE}{base_of(l)}{pg}"/>' for l in L) + f'<xhtml:link rel="alternate" hreflang="x-default" href="{SITE}/{pg}"/>'
 sm = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n'
 for l in L:
@@ -352,7 +389,7 @@ Construye marcas sin competir por precio: branding, rebranding, campañas de com
 - [Inicio]({SITE}/): qué hago y para quién
 - [Proyectos]({SITE}/portfolio.html): pila de proyectos
 - [Sobre mí y servicios]({SITE}/sobre-mi.html#servicios): redes sociales, web, branding y campañas
-- [Contacto]({SITE}/contacto.html): {MAIL} · +34 648 74 97 85 · {INSTA}
+- [Contacto]({SITE}/contacto.html): {MAILT} · +34 648 74 97 85 · {INSTA}
 
 ## Servicios
 ''' + ''.join(f"- {UI['s_'+k]['es']}: {UI['s_'+k+'_d']['es']} Más: {SITE}/{SERVICE_PAGE[k]} Ejemplo: {SITE}/proyectos/{sl}.html\n" for k, sl in SERVICES) + '''

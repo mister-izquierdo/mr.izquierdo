@@ -110,7 +110,7 @@
     el.textContent = ''; el.appendChild(f); return out;
   }
   /* palabra de la cabecera: la vieja sube y sale entera mientras la nueva entra desde abajo, recortadas por la misma ventana */
-  var HEAD = { land: 'portfolio', home: 'dock_home2', project: 'dock_home2', about: 'dock_about', service: 's_title', contact: 'dock_contact' }, headT = 0;
+  var HEAD = { land: 'portfolio', home: 'dock_home2', project: 'dock_home2', about: 'dock_about', service: 's_title', contact: 'dock_contact', reviews: 'r_h' }, headT = 0;
   function setHead(key, now) {
     var c = $('.t-c'); if (!c || (c.dataset.i === key && !now)) return;
     var old = c.dataset.txt || c.textContent, neu = T(key); c.dataset.i = key; c.dataset.txt = neu; clearTimeout(headT);
@@ -157,7 +157,7 @@
       var ft = foot.getBoundingClientRect().top, bottomRest = innerHeight - (parseFloat(getComputedStyle(dock).bottom) || 18);
       if (serv) setHead(serv.getBoundingClientRect().top < innerHeight * .62 ? 's_title' : 'dock_about');
       dock.style.setProperty('--dy', Math.min(0, ft - bottomRest - gap) + 'px');
-      if (tbg) tbg.style.opacity = (page === 'about' || page === 'service' ? ft > 70 : page === 'project' ? (filesUp() || scrollY > innerHeight * .45) : false) ? 1 : 0;
+      if (tbg) tbg.style.opacity = (page === 'about' || page === 'service' || page === 'reviews' ? ft > 70 : page === 'project' ? (filesUp() || scrollY > innerHeight * .45) : false) ? 1 : 0;
     };
     var req = function () { if (!ticking) { ticking = true; requestAnimationFrame(upd); } };
     __on(window, 'scroll', req, { passive: true }); __on(window, 'resize', req); req();
@@ -211,11 +211,18 @@
     if (u.pathname === location.pathname && u.hash) return false;
     return /\.html$|\/$/.test(u.pathname);
   }
+  /* la dirección va del revés en el HTML para que no la recojan los robots de correo basura */
+  function mailOf(a) { return a.dataset.mail.split('').reverse().join(''); }
+  function mails() {
+    $$('a[data-mail]').forEach(function (a) {
+      var m = mailOf(a); a.href = 'https://mail.google.com/mail/?view=cm&fs=1&to=' + m; a.target = '_blank'; a.rel = 'noopener'; if (a.hasAttribute('data-mt')) a.textContent = m;
+    });
+  }
   /* correo: en ordenador abre Gmail con la dirección puesta; en móvil, la app de correo del teléfono */
   doc.addEventListener('click', function (e) {
     var m = e.target.closest && e.target.closest('a[data-mail]');
     if (!m || !matchMedia('(pointer: coarse)').matches) return;
-    e.preventDefault(); location.href = 'mailto:' + m.getAttribute('data-mail');
+    e.preventDefault(); location.href = 'mailto:' + mailOf(m);
   });
   doc.addEventListener('click', function (e) {
     if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button) return;
@@ -247,7 +254,7 @@
   function wait(p, ms) { return Promise.race([Promise.resolve(p).catch(function () {}), new Promise(function (r) { setTimeout(r, ms); })]); }
   /* qué transición toca: la miniatura o la ficha crece hasta ser el proyecto; portada y proyectos, en vertical;
      las secciones del dock pasan como paneles, según su orden */
-  var ORDER = { land: 0, home: 1, project: 1, about: 2, service: 2, contact: 3 };
+  var ORDER = { land: 0, home: 1, project: 1, about: 2, service: 2, reviews: 2, nf: 0, contact: 3 };
   function kindOf(to, a) {
     if (to === 'project' && a && a.matches('.card,.fi')) return 'open';
     if (to === 'home' && page === 'project') return scrollY < innerHeight * .5 ? 'close' : 'fade';
@@ -308,8 +315,8 @@
   function later() { var me = cleanups; setTimeout(function () { if (cleanups === me) kinetic(true); }, 250); }
   function initPage() {
     page = body.dataset.page; slug = body.dataset.slug;
-    var di = page === 'about' || page === 'service' ? 2 : page === 'contact' ? 3 : (page === 'home' || page === 'project') ? 1 : 0; setDock(di, true);
-    applyLang(); setHead(HEAD[page] || 'portfolio', first); initChrome();
+    var di = page === 'about' || page === 'service' || page === 'reviews' ? 2 : page === 'contact' ? 3 : (page === 'home' || page === 'project') ? 1 : 0; setDock(di, true);
+    applyLang(); mails(); setHead(HEAD[page] || 'portfolio', first); initChrome();
     /* en la primera carga lo cinético espera a que la página haya terminado, y no toca lo que ya se está leyendo */
     if (!first) kinetic(); else if (doc.readyState === 'complete') later(); else addEventListener('load', later, { once: true });
     first = false;
@@ -317,6 +324,10 @@
   doc.addEventListener('mouseover', function () {}, { passive: true });
   window.__nav = function (u) { nav(new URL(u, location.href).href); };
   initPage(); toHash(location.href);
+  /* analítica de Cloudflare: sin cookies, solo en la web publicada y cuando ya ha cargado todo */
+  if (D.CF && !isBot && /(^|\.)mrizquierdo\.com$/.test(location.hostname)) addEventListener('load', function () {
+    var s = doc.createElement('script'); s.type = 'module'; s.src = 'https://static.cloudflareinsights.com/beacon.min.js'; s.dataset.cfBeacon = JSON.stringify({ token: D.CF }); body.appendChild(s);
+  });
   /* en la portada, con todo ya cargado, se adelantan las primeras miniaturas de proyectos */
   if (page === 'land' && !isBot && !(navigator.connection && navigator.connection.saveData)) addEventListener('load', function () {
     setTimeout(function () { page$(new URL('portfolio.html', location.href).href).then(function (d) { $$('.card img', d).slice(1, 4).forEach(function (im) { new Image().src = coverOf(im); }); }).catch(function () {}); }, html.classList.contains('intro') ? 5500 : 1200);

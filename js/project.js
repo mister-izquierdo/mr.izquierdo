@@ -149,7 +149,7 @@
   }, { passive: true });
   /* ---- fichas: con ratón, cada una asoma su imagen (se descargan al bajar a la información, no antes) ----
      Va en una capa propia, por encima de la banda negra: en las primeras fichas la miniatura tapa la cabecera. */
-  if (matchMedia('(hover:hover) and (pointer:fine)').matches && doc.querySelector('.fi')) (function () {
+  if (matchMedia('(hover:hover) and (pointer:fine)').matches && doc.querySelector('.files .fi')) (function () {
     var lay = doc.createElement('div'), now = null, pics = {}; lay.className = 'ftl'; lay.setAttribute('aria-hidden', 'true'); doc.getElementById('main').appendChild(lay);
     function place() { if (!now) return; var b = now.getBoundingClientRect(), i = pics[now.dataset.s]; i.style.height = b.height * 2.35 + 'px'; i.style.top = b.bottom - b.height * 2.35 + 'px'; }
     function show(s) { if (now && now.dataset.s === s && pics[s].naturalWidth) { place(); pics[s].offsetWidth; pics[s].classList.add('in'); } }
@@ -157,7 +157,7 @@
       if (pics[s]) return pics[s]; var i = pics[s] = new Image(); i.className = 'ft'; i.alt = ''; i.decoding = 'async'; i.fetchPriority = soon ? 'low' : 'high';
       i.onload = function () { show(s); }; i.src = '/assets/proyectos/' + s + '/rectangulo-vertical.webp'; lay.appendChild(i); return i;
     }
-    var fis = [].slice.call(doc.querySelectorAll('.fi'));
+    var fis = [].slice.call(doc.querySelectorAll('.files .fi'));
     fis.forEach(function (a) {
       var s = a.dataset.s;
       a.addEventListener('pointerenter', function () { now = a; get(s); place(); show(s); });
