@@ -179,7 +179,7 @@
     if (tbg) tbg.style.opacity = '';
     if (tbg) tbg.classList.remove('blk');
     if (!foot) return;
-    var ticking = false, gap = 14, info = $('#info'), serv = page === 'about' && $('#servicios'), bts = $$('.rvc,.rfb');
+    var ticking = false, gap = 14, info = $('#info'), serv = page === 'about' && $('#servicios');
     /* en las fichas, la banda negra de la cabecera queda fija y enlaza con el pie, también negro */
     var filesUp = function () { var up = !!info && info.getBoundingClientRect().bottom <= 1; tbg.classList.toggle('blk', up); return up; };
     var upd = function () {
@@ -187,8 +187,8 @@
       var ft = foot.getBoundingClientRect().top, bottomRest = innerHeight - (parseFloat(getComputedStyle(dock).bottom) || 18);
       if (serv) setHead(serv.getBoundingClientRect().top < innerHeight * .62 ? 's_title' : 'dock_about');
       var dy = Math.min(0, ft - bottomRest - gap), dt = bottomRest + dy - dock.offsetHeight; dock.style.setProperty('--dy', dy + 'px');
-      /* la barra se aparta mientras un botón grande de reseñas pasa por su sitio, para que se lea */
-      dock.classList.toggle('duck', !dock.querySelector(':focus-visible') && bts.some(function (b) { var r = b.getBoundingClientRect(); return r.height && r.bottom > dt - 4 && r.top < bottomRest + dy; }));
+      /* la barra se aparta mientras un botón grande o el título del formulario de reseñas pasan por su sitio, para que se lea */
+      dock.classList.toggle('duck', !dock.querySelector(':focus-visible') && $$('.rvc,.rfb,.rf>.rvt').some(function (b) { var r = b.getBoundingClientRect(); return r.height && r.bottom > dt - 4 && r.top < bottomRest + dy; }));
       if (tbg) tbg.style.opacity = (page === 'about' || page === 'service' || page === 'reviews' ? ft > 70 : page === 'project' ? (filesUp() || scrollY > innerHeight * .45) : false) ? 1 : 0;
     };
     var req = function () { if (!ticking) { ticking = true; requestAnimationFrame(upd); } };
