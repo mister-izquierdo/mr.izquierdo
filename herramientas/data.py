@@ -568,7 +568,7 @@ UI.update({
            '经你同意后，Microsoft Clarity 会记录访客点击了哪里、在哪里卡住，方便我改进网站。Cookie 最多保存一年，微软可能在欧洲以外处理数据。你输入的内容会被遮盖。没有你的同意不会加载任何内容，你可以随时在网站底部的“Cookies”中更改。负责人：Alex Izquierdo。'),
  'ck_m': t('Privacidad de Microsoft', 'Microsoft privacy', 'Confidentialité de Microsoft', '微软隐私声明'),
 })
-GA4 = ''        # Google Analytics 4: el ID de medición, empieza por G-. Se carga con el mismo «sí» que Clarity. Vacío: sin Analytics
+GA4 = 'G-7GSPMW4E9Q'        # Google Analytics 4: el ID de medición, empieza por G-. Se carga con el mismo «sí» que Clarity. Vacío: sin Analytics
 if GA4:   # el aviso nombra también a Google solo cuando de verdad se usa
     for _l, _r in dict(es=[('Microsoft Clarity registra', 'Microsoft Clarity y Google Analytics registran'), ('Microsoft puede', 'Microsoft y Google pueden')],
                        en=[('Microsoft Clarity records', 'Microsoft Clarity and Google Analytics record'), ('Microsoft may', 'Microsoft and Google may')],

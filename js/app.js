@@ -374,6 +374,8 @@
         window.gtag('consent', 'default', { ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied', analytics_storage: 'granted' });
         window.gtag('js', new Date()); window.gtag('config', D.GA, { cookie_expires: 31536000, allow_google_signals: false });
         add('https://www.googletagmanager.com/gtag/js?id=' + D.GA);
+        /* quién escribe o llama: es lo que de verdad importa de la web */
+        doc.addEventListener('click', function (e) { var l = e.target.closest && e.target.closest('a[href]'), h = l ? l.getAttribute('href') : '', m = /^tel:/.test(h) ? 'telefono' : /^mailto:/.test(h) ? 'correo' : /wa\.me\//.test(h) ? 'whatsapp' : ''; if (m) window.gtag('event', 'contacto', { metodo: m }); });
       }
       if (!D.CL) return;
       window.clarity = window.clarity || function () { (window.clarity.q = window.clarity.q || []).push(arguments); };
