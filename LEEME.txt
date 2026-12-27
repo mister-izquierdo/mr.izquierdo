@@ -1,7 +1,7 @@
 IZQUIERDO · web v2
 ==================
 Abrir: carpeta en VS Code → Live Server sobre index.html (o subir tal cual a GitHub Pages).
-Sin librerías externas: solo HTML, CSS y JS. Fuente Inter Regular alojada en /fonts. Sin cookies ni páginas legales.
+Sin librerías externas: solo HTML, CSS y JS. Fuente Inter Regular alojada en /fonts. Cookies: solo las de Microsoft Clarity y solo si la persona dice que sí (ver el final).
 
 IMÁGENES DE PROYECTOS (mañana)
 1) Portadas de la HOME  →  assets/proyectos/<proyecto>/rectangulo-horizontal.webp   (PC)
@@ -69,3 +69,9 @@ IMÁGENES (versión final)
 - Las páginas de redes y campañas llevan vídeo ('video' en RRSS y CAMP). Su primer fotograma está en assets/posters/<proyecto>.webp.
 - /voz-caballa/ es una copia de vozcaballa.com para conexiones que bloquean su dirección. Se usa sola si la web real no responde en 3 s. Los testimonios se leen en directo.
   Si cambias el diseño de Voz Caballa: python herramientas/copia_voz_caballa.py <carpeta del proyecto con npm ci hecho>
+
+
+=== MAPAS DE CALOR (Microsoft Clarity) ===
+- El identificador es CLARITY en herramientas/data.py; vacío, desaparecen Clarity y el aviso. Los textos son ck_* en el mismo archivo.
+- Clarity solo se carga en mrizquierdo.com y después de un «sí». Ignorar el aviso cuenta como no. «Cookies», en el pie, permite cambiar de opinión.
+- Google Analytics 4: pegar el ID de medición (G-…) en GA4, en herramientas/data.py, y ejecutar build.py. Usa el mismo «sí» y el texto del aviso pasa a nombrar a Google solo.

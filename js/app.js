@@ -175,7 +175,7 @@
   /* ---------- por página: footer, dock sobre el footer, banda de cabecera ---------- */
   function initChrome() {
     var foot = $('#foot'), tbg = $('#topbg');
-    if (dock) { dock.style.setProperty('--dy', '0px'); dock.classList.remove('duck'); }
+    html.style.setProperty('--ckdy', '0px'); if (dock) { dock.style.setProperty('--dy', '0px'); dock.classList.remove('duck'); }
     if (tbg) tbg.style.opacity = '';
     if (tbg) tbg.classList.remove('blk');
     if (!foot) return;
@@ -186,7 +186,7 @@
       ticking = false;
       var ft = foot.getBoundingClientRect().top, bottomRest = innerHeight - (parseFloat(getComputedStyle(dock).bottom) || 18);
       if (serv) setHead(serv.getBoundingClientRect().top < innerHeight * .62 ? 's_title' : 'dock_about');
-      var dy = Math.min(0, ft - bottomRest - gap), dt = bottomRest + dy - dock.offsetHeight; dock.style.setProperty('--dy', dy + 'px');
+      var dy = Math.min(0, ft - bottomRest - gap), dt = bottomRest + dy - dock.offsetHeight; dock.style.setProperty('--dy', dy + 'px'); html.style.setProperty('--ckdy', dy + 'px');
       /* la barra se aparta mientras un botón grande o el título del formulario de reseñas pasan por su sitio, para que se lea */
       dock.classList.toggle('duck', !dock.querySelector(':focus-visible') && $$('.rvc,.rfb,.rf>.rvt').some(function (b) { var r = b.getBoundingClientRect(); return r.height && r.bottom > dt - 4 && r.top < bottomRest + dy; }));
       if (tbg) tbg.style.opacity = (page === 'about' || page === 'service' || page === 'reviews' ? ft > 70 : page === 'project' ? (filesUp() || scrollY > innerHeight * .45) : false) ? 1 : 0;
@@ -360,6 +360,57 @@
   if (D.CF && !isBot && /(^|\.)mrizquierdo\.com$/.test(location.hostname)) addEventListener('load', function () {
     var s = doc.createElement('script'); s.type = 'module'; s.src = 'https://static.cloudflareinsights.com/beacon.min.js'; s.dataset.cfBeacon = JSON.stringify({ token: D.CF }); body.appendChild(s);
   });
+  /* Clarity (mapas de calor) y Google Analytics: solo tras un «sí». El aviso es una línea que se va sola; irse o ignorarlo cuenta como no.
+     Respuesta en localStorage.ck: '1|fecha' (vale un año) o '0|fecha' (seis meses) */
+  (function () {
+    if (!(D.CL || D.GA) || isBot) return;
+    var real = /(^|\.)mrizquierdo\.com$/.test(location.hostname), ck = null, tm = 0, on = false;
+    function saved() { var v = (safeGet('ck') || '').split('|'), d = (Date.now() - v[1]) / 864e5; return v[1] && d < (v[0] === '1' ? 365 : 182) ? v[0] : null; }
+    function add(u) { var s = doc.createElement('script'); s.async = true; s.src = u; doc.head.appendChild(s); }
+    function clarity() {
+      if (on || !real) return; on = true;
+      if (D.GA) {
+        window.dataLayer = window.dataLayer || []; window.gtag = function () { window.dataLayer.push(arguments); };
+        window.gtag('consent', 'default', { ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied', analytics_storage: 'granted' });
+        window.gtag('js', new Date()); window.gtag('config', D.GA, { cookie_expires: 31536000, allow_google_signals: false });
+        add('https://www.googletagmanager.com/gtag/js?id=' + D.GA);
+      }
+      if (!D.CL) return;
+      window.clarity = window.clarity || function () { (window.clarity.q = window.clarity.q || []).push(arguments); };
+      window.clarity('consentv2', { ad_Storage: 'denied', analytics_Storage: 'granted' });
+      add('https://www.clarity.ms/tag/' + D.CL);
+    }
+    function hide() { clearTimeout(tm); if (!ck) return; var n = ck; ck = null; n.classList.remove('in'); setTimeout(function () { n.remove(); }, 400); }
+    function answer(v) {
+      safeSet('ck', v + '|' + Date.now()); hide(); if (v === '1') { clarity(); return; }
+      if (on) { try { if (D.CL) window.clarity('consentv2', { ad_Storage: 'denied', analytics_Storage: 'denied' }); } catch (e) {}
+        ['_clck', '_clsk', '_ga', '_ga_' + String(D.GA).slice(2)].forEach(function (k) { doc.cookie = k + '=;path=/;max-age=0'; doc.cookie = k + '=;path=/;domain=.mrizquierdo.com;max-age=0'; }); location.reload(); }
+    }
+    function b(k, fn) { var x = doc.createElement('button'); x.type = 'button'; x.textContent = T(k); x.onclick = fn; return x; }
+    function show(open) {
+      if (ck) return; var q = doc.createElement('span'), p = doc.createElement('div'), r = doc.createElement('div'), i;
+      ck = doc.createElement('section'); ck.className = 'ck'; ck.setAttribute('aria-label', 'Cookies');
+      q.textContent = T('ck_q'); r.className = 'ckr'; p.className = 'cki'; p.id = 'cki'; p.hidden = !open; p.textContent = T('ck_t') + ' ';
+      [D.CL && ['https://privacy.microsoft.com/privacystatement', 'ck_m'], D.GA && ['https://policies.google.com/privacy', 'ck_g']].forEach(function (x) {
+        if (!x) return; var a = doc.createElement('a'); a.href = x[0]; a.target = '_blank'; a.rel = 'noopener'; a.textContent = T(x[1]); p.appendChild(a); p.appendChild(doc.createTextNode(' '));
+      });
+      i = b('ck_i', function () { p.hidden = !p.hidden; i.setAttribute('aria-expanded', !p.hidden); clearTimeout(tm); }); i.className = 'ckm'; i.setAttribute('aria-controls', 'cki'); i.setAttribute('aria-expanded', !!open);
+      [q, b('ck_y', function () { answer('1'); }), b('ck_n', function () { answer('0'); }), i].forEach(function (n) { r.appendChild(n); });
+      ck.appendChild(p); ck.appendChild(r); (dock || body.lastChild).insertAdjacentElement('afterend', ck);
+      var n = ck; requestAnimationFrame(function () { requestAnimationFrame(function () { n.classList.add('in'); }); });
+      if (open) { n.querySelector('.ckr button').focus({ preventScroll: true }); return; }
+      var later = function () { clearTimeout(tm); if (p.hidden && ck === n) tm = setTimeout(hide, 12000); };
+      n.addEventListener('pointerenter', function () { clearTimeout(tm); }); n.addEventListener('pointerleave', later);
+      n.addEventListener('focusin', function () { clearTimeout(tm); }); n.addEventListener('focusout', later); later();
+    }
+    doc.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('[data-ck]')) show(true); });
+    window.addEventListener('langchange', function () { if (ck) { var o = !$('.cki', ck).hidden; ck.remove(); ck = null; show(o); } });
+    var v = saved(); if (v === '1') { if (doc.readyState === 'complete') clarity(); else addEventListener('load', clarity); }
+    /* se pregunta una vez por visita, con la página ya asentada; si el navegador pide privacidad (GPC), no se pregunta */
+    if (v || sget('ckv') || navigator.globalPrivacyControl) return;
+    var ask = function () { setTimeout(function () { sset('ckv', '1'); show(); }, html.classList.contains('intro') ? 7000 : 2500); };
+    if (doc.readyState === 'complete') ask(); else addEventListener('load', ask);
+  })();
   /* en la portada, con todo ya cargado, se adelantan las primeras miniaturas de proyectos */
   if (page === 'land' && !isBot && !(navigator.connection && navigator.connection.saveData)) addEventListener('load', function () {
     setTimeout(function () { page$(new URL('portfolio.html', location.href).href).then(function (d) { $$('.card img', d).slice(1, 4).forEach(function (im) { new Image().src = coverOf(im); }); }).catch(function () {}); }, html.classList.contains('intro') ? 5500 : 1200);

@@ -556,6 +556,26 @@ TURNSTILE_KEY = '0x4AAAAAAHC_xboeOY_jW-ky'    # clave pública del antispam (Tur
 MAPS = 'https://www.google.com/maps?cid=18325314189102440222'                 # ficha de Google Maps
 MAPS_RESENA = 'https://g.page/r/CR5f4M4pmFD-EBM/review'                       # enlace oficial para escribir allí
 ANALITICA = '0accec841afb433f99b007c39918cac4'        # identificador público de Cloudflare Web Analytics (sin cookies). Vacío: sin analítica
+CLARITY = 'zzmti0pqjm'        # Microsoft Clarity (mapas de calor y recorridos). Solo se carga si la persona dice que sí. Vacío: ni Clarity ni aviso
+UI.update({
+ 'ck_q': t('¿Cookies para mejorar la web?', 'Cookies to improve this site?', 'Cookies pour améliorer le site ?', '允许用 Cookie 改进网站吗？'),
+ 'ck_y': t('Sí', 'Yes', 'Oui', '好'),
+ 'ck_n': t('No', 'No', 'Non', '不'),
+ 'ck_i': t('Info', 'Info', 'Info', '详情'),
+ 'ck_t': t('Con tu permiso, Microsoft Clarity registra qué se toca y dónde se atasca la gente, para que yo pueda arreglar la web. Guarda cookies hasta un año y Microsoft puede tratar los datos fuera de Europa. Lo que escribas sale tapado. Sin tu sí no se carga nada, y puedes cambiarlo cuando quieras en «Cookies», al pie de la web. Responsable: Alex Izquierdo.',
+           'With your permission, Microsoft Clarity records what people tap and where they get stuck, so I can fix the site. It stores cookies for up to a year and Microsoft may process the data outside Europe. Anything you type is masked. Nothing loads without your yes, and you can change it any time under “Cookies” at the foot of the site. Controller: Alex Izquierdo.',
+           "Avec ton accord, Microsoft Clarity enregistre ce que les gens touchent et où ils bloquent, pour que je puisse corriger le site. Des cookies sont conservés jusqu'à un an et Microsoft peut traiter les données hors d'Europe. Ce que tu écris est masqué. Rien ne se charge sans ton oui, et tu peux changer d'avis quand tu veux dans « Cookies », en bas du site. Responsable : Alex Izquierdo.",
+           '经你同意后，Microsoft Clarity 会记录访客点击了哪里、在哪里卡住，方便我改进网站。Cookie 最多保存一年，微软可能在欧洲以外处理数据。你输入的内容会被遮盖。没有你的同意不会加载任何内容，你可以随时在网站底部的“Cookies”中更改。负责人：Alex Izquierdo。'),
+ 'ck_m': t('Privacidad de Microsoft', 'Microsoft privacy', 'Confidentialité de Microsoft', '微软隐私声明'),
+})
+GA4 = ''        # Google Analytics 4: el ID de medición, empieza por G-. Se carga con el mismo «sí» que Clarity. Vacío: sin Analytics
+if GA4:   # el aviso nombra también a Google solo cuando de verdad se usa
+    for _l, _r in dict(es=[('Microsoft Clarity registra', 'Microsoft Clarity y Google Analytics registran'), ('Microsoft puede', 'Microsoft y Google pueden')],
+                       en=[('Microsoft Clarity records', 'Microsoft Clarity and Google Analytics record'), ('Microsoft may', 'Microsoft and Google may')],
+                       fr=[('Microsoft Clarity enregistre', 'Microsoft Clarity et Google Analytics enregistrent'), ('Microsoft peut', 'Microsoft et Google peuvent')],
+                       zh=[('Microsoft Clarity 会', 'Microsoft Clarity 和 Google Analytics 会'), ('微软可能', '微软和谷歌可能')]).items():
+        for _a, _b in _r: assert _a in UI['ck_t'][_l]; UI['ck_t'][_l] = UI['ck_t'][_l].replace(_a, _b)
+UI['ck_g'] = t('Privacidad de Google', 'Google privacy', 'Confidentialité de Google', '谷歌隐私声明')
 UI.update({
  'nf_t': t('Esta página no existe.', 'This page does not exist.', "Cette page n'existe pas.", '该页面不存在。'),
  'nf_b': t('Los proyectos sí.', 'The projects do.', 'Les projets, si.', '但作品真实存在。'),
