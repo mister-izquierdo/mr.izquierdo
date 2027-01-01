@@ -176,11 +176,11 @@
   function initChrome() {
     var foot = $('#foot'), tbg = $('#topbg');
     html.style.setProperty('--ckdy', '0px'); if (dock) { dock.style.setProperty('--dy', '0px'); dock.classList.remove('duck'); }
-    if (tbg) tbg.style.opacity = '';
+    if (tbg) tbg.style.opacity = ''; html.style.overscrollBehaviorY = '';
     if (tbg) tbg.classList.remove('blk');
     if (!foot) return;
     var ticking = false, gap = 14, info = $('#info'), serv = page === 'about' && $('#servicios');
-    /* en las fichas, la banda negra de la cabecera queda fija y enlaza con el pie, también negro */
+    /* en las fichas, la banda negra de la cabecera queda fija hasta que llega el pie; ahí se quita, para no cortar el nombre */
     var filesUp = function () { var up = !!info && info.getBoundingClientRect().bottom <= 1; tbg.classList.toggle('blk', up); return up; };
     var upd = function () {
       ticking = false;
@@ -189,7 +189,9 @@
       var dy = Math.min(0, ft - bottomRest - gap), dt = bottomRest + dy - dock.offsetHeight; dock.style.setProperty('--dy', dy + 'px'); html.style.setProperty('--ckdy', dy + 'px');
       /* la barra se aparta mientras un botón grande o el título del formulario de reseñas pasan por su sitio, para que se lea */
       dock.classList.toggle('duck', !dock.querySelector(':focus-visible') && $$('.rvc,.rfb,.rf>.rvt').some(function (b) { var r = b.getBoundingClientRect(); return r.height && r.bottom > dt - 4 && r.top < bottomRest + dy; }));
-      if (tbg) tbg.style.opacity = (page === 'about' || page === 'service' || page === 'reviews' || page === 'legal' ? ft > 70 : page === 'project' ? (filesUp() || scrollY > innerHeight * .45) : false) ? 1 : 0;
+      if (tbg) tbg.style.opacity = (page === 'about' || page === 'service' || page === 'reviews' || page === 'legal' ? ft > 70 : page === 'project' ? (filesUp() || scrollY > innerHeight * .45) && ft > 70 : false) ? 1 : 0;
+      /* el pie es el final: sin rebote ni arrastre hacia abajo. Arriba se deja, que es el gesto de recargar en el móvil */
+      html.style.overscrollBehaviorY = ft < innerHeight ? 'none' : '';
     };
     var req = function () { if (!ticking) { ticking = true; requestAnimationFrame(upd); } };
     __on(window, 'scroll', req, { passive: true }); __on(window, 'resize', req); req();
@@ -197,7 +199,12 @@
     var fit = function () {
       var hd = fb.parentNode; hd.style.fontSize = '100px'; fb.style.display = 'inline-block';
       var avail = foot.clientWidth - (parseFloat(getComputedStyle(foot).paddingLeft) * 2);
-      hd.style.fontSize = (100 * avail / fb.offsetWidth * 1.018) + 'px'; fb.style.display = '';
+      var F = 100 * avail / fb.offsetWidth * 1.018; hd.style.fontSize = F + 'px'; fb.style.display = '';
+      /* en pantallas bajas el nombre se encoge lo justo para no tocar la cabecera (el punto de la i sobresale .052em) */
+      for (var k = 0, G = F, over; k < 4 && innerWidth > 760; k++) {
+        over = $('.t-l').getBoundingClientRect().bottom + 18 - (fb.getBoundingClientRect().top - foot.getBoundingClientRect().top - G * .052);
+        if (over < 1) break; G = Math.max(F * .3, G - over / 1.072); hd.style.fontSize = G + 'px';
+      }
     };
     (doc.fonts && doc.fonts.ready ? doc.fonts.ready : Promise.resolve()).then(fit); __on(window, 'resize', fit);
   }
@@ -343,6 +350,8 @@
   }
   addEventListener('popstate', function () { navBusy = false; nav(location.href, true); });
 
+  /* cargada la página, las de servicio se maquetan enteras: la altura ya no cambia al bajar */
+  var full = function () { setTimeout(function () { html.classList.add('ld'); }, 60); }; if (doc.readyState === 'complete') full(); else addEventListener('load', full);
   var first = true;
   function later() { var me = cleanups; setTimeout(function () { if (cleanups === me) kinetic(true); }, 250); }
   function initPage() {
