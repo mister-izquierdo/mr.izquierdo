@@ -383,10 +383,11 @@
       add('https://www.clarity.ms/tag/' + D.CL);
     }
     function hide() { if (!ck) return; var n = ck; ck = null; n.classList.remove('in'); setTimeout(function () { n.remove(); }, 400); }
+    function wipe() { ['_clck', '_clsk', '_ga', '_ga_' + String(D.GA).slice(2)].forEach(function (k) { if (doc.cookie.indexOf(k + '=') < 0) return; doc.cookie = k + '=;path=/;max-age=0'; doc.cookie = k + '=;path=/;domain=.mrizquierdo.com;max-age=0'; }); }
     function answer(v) {
       safeSet('ck', v + '|' + Date.now()); hide(); if (v === '1') { clarity(); return; }
       if (on) { try { if (D.CL) window.clarity('consentv2', { ad_Storage: 'denied', analytics_Storage: 'denied' }); } catch (e) {}
-        ['_clck', '_clsk', '_ga', '_ga_' + String(D.GA).slice(2)].forEach(function (k) { doc.cookie = k + '=;path=/;max-age=0'; doc.cookie = k + '=;path=/;domain=.mrizquierdo.com;max-age=0'; }); location.reload(); }
+        window['ga-disable-' + D.GA] = true; wipe(); location.reload(); }
     }
     function b(k, fn) { var x = doc.createElement('button'); x.type = 'button'; x.textContent = T(k); x.onclick = fn; return x; }
     function show(open) {
@@ -404,7 +405,8 @@
     }
     doc.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('[data-ck]')) show(true); });
     window.addEventListener('langchange', function () { if (ck) { var o = !$('.cki', ck).hidden; ck.remove(); ck = null; show(o); } });
-    var v = saved(); if (v === '1') { if (doc.readyState === 'complete') clarity(); else addEventListener('load', clarity); }
+    var v = saved(); if (v !== '1') wipe();   /* por si Google o Microsoft las reescriben al salir de la página */
+    if (v === '1') { if (doc.readyState === 'complete') clarity(); else addEventListener('load', clarity); }
     /* se pregunta en cada página hasta que se conteste, con la página ya asentada; si el navegador pide privacidad (GPC), no se pregunta */
     if (v || navigator.globalPrivacyControl) return;
     var ask = function () { setTimeout(show, html.classList.contains('intro') ? 7000 : 1200); };
