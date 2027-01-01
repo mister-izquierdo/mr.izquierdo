@@ -75,12 +75,13 @@
   form.addEventListener('focusin', guard); form.addEventListener('pointerdown', guard);
   __cleanup(function () { if (wid !== null && window.turnstile) turnstile.remove(wid); });
   function token() { guard(); return tk ? Promise.resolve(tk) : new Promise(function (r) { wait.push(r); setTimeout(function () { r(''); }, 25000); }); }
-  function fail(k, f) { err.textContent = T('e_' + k) === 'e_' + k ? T('e_x') : T('e_' + k); if (f) f.focus(); }
+  function fail(k, f) { err.textContent = T('e_' + k) === 'e_' + k ? T('e_x') : T('e_' + k); if (f) { f.setAttribute('aria-invalid', 'true'); f.setAttribute('aria-describedby', 'rfe'); f.focus(); } }
+  form.addEventListener('input', function (e) { var x = form.querySelector('[aria-invalid]'); if (x && x.name === e.target.name) { x.removeAttribute('aria-invalid'); err.textContent = ''; } });
   form.addEventListener('submit', function (e) {
     e.preventDefault(); if (busy) return; err.textContent = '';
-    var d = { estrellas: val(), nombre: F.nombre.value.trim(), proyecto: F.proyecto.value.trim(), texto: ta.value.trim(), acepta: F.acepta.checked, web: F.web.value, idioma: LANG() };
+    var d = { estrellas: val(), nombre: F.nombre.value.trim(), proyecto: F.proyecto.value.trim(), texto: ta.value.trim(), acepta: true, web: F.web.value, idioma: LANG() };
     if (!d.estrellas) return fail('estrellas', form.querySelector('[name=e]')); if (d.nombre.length < 2) return fail('nombre', F.nombre);
-    if (d.texto.length < (d.idioma === 'zh' ? 5 : 15)) return fail('texto', ta); if (!d.acepta) return fail('acepta', F.acepta);
+    if (d.texto.length < (d.idioma === 'zh' ? 5 : 15)) return fail('texto', ta);
     busy = true; lab.textContent = T('r_wait'); form.classList.add('busy');
     token().then(function (t) {
       if (!t) throw 'robot'; d.token = t;

@@ -18,7 +18,9 @@
      y "Portfolio 2027" abajo. La última es negra, con el nombre: entonces Mr., Portfolio y 2027 viajan a su sitio de la cabecera
      y sube el menú. Después el nombre se va hacia abajo, "Desliza" baja y los textos entran desde los lados.
      Un clic, un toque, la rueda o una tecla la saltan. */
-  var pics = window.__intro; window.__intro = null;
+  /* las fotos se piden después del primer pintado (o aquí, si aún no) */
+  if (window.__introGo) window.__introGo();
+  var pics = window.__intro; window.__intro = window.__introGo = null;
   if (!box || !pics || !html.classList.contains('intro')) { html.classList.remove('intro'); return; }
   window.__introOn = true;
   var STEP = 163, OPEN = 950, HOLD = 1650, tm = [], as = [], n = 0, waited = 0, ended = false, placed = false;

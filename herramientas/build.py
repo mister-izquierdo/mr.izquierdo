@@ -3,6 +3,8 @@
 # Uso:  python herramientas/build.py
 import json, os, html, re, datetime, hashlib
 from data import *
+from legal import LEGAL, ORDEN, TITULAR, FECHA, ETIQ
+UI.update({'lg_' + k.replace('-', '_'): {l: LEGAL[l][k][0] for l in L} for k in ORDEN})
 # el correo abre un mensaje nuevo en Gmail con la dirección ya puesta (en móvil, app.js usa la app de correo)
 # Contra el correo basura: la dirección no aparece escrita en ningún HTML; va del revés en data-mail y app.js la recompone.
 MAILX = MAIL[::-1]; MAILT = MAIL.replace('@', ' (at) ')
@@ -97,6 +99,12 @@ def tiles(p):
 # versión de cada .css/.js según su contenido: si cambia, el navegador descarga el nuevo y nunca mezcla archivos viejos con páginas nuevas
 def ver(p): return f"/{p}?v={hashlib.md5(open(os.path.join(ROOT, p), 'rb').read().replace(b'\r\n', b'\n')).hexdigest()[:8]}"
 
+def css():
+    """style.css sin comentarios ni saltos, dentro de cada página: se pinta sin esperar a un segundo archivo"""
+    s = re.sub(r'/\*.*?\*/', '', open(os.path.join(ROOT, 'css/style.css'), encoding='utf-8').read(), flags=re.S).replace('url(../', 'url(/')
+    return ''.join(x.strip() + (' ' if x.rstrip()[-1:] not in '{};,' else '') for x in s.splitlines() if x.strip())
+CSS = css(); CSSV = ver('css/style.css').split('=')[1]
+
 # ---- piezas comunes (usan CUR y BASE globales)
 def og_for(path_slug=None):
     if path_slug and os.path.exists(os.path.join(ROOT, 'assets/og', path_slug + '.jpg')): return f'assets/og/{path_slug}.jpg'
@@ -124,7 +132,7 @@ def head(title, desc, path, extra='', og='assets/og-image.jpg', theme='#F7F7F5',
 <link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" href="/assets/favicon.svg" type="image/svg+xml"><link rel="icon" href="/assets/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png"><link rel="manifest" href="/manifest.webmanifest">
 <link rel="preload" href="/fonts/inter-regular.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="{ver('css/style.css')}">
+<style data-v="{CSSV}">{CSS}</style>
 {extra}</head>'''
 
 LNAME = {'es': 'ES', 'en': 'EN', 'fr': 'FR', 'zh': '中文'}
@@ -135,18 +143,38 @@ def shell(idx, path='', lab='portfolio'):
     cur = lambda i: ' aria-current="page"' if idx == i else ''
     return f'''<header class="top" id="top"><a class="t-l" href="{BASE}" data-cur="me" aria-label="Mr. Izquierdo">Mr.</a><span class="t-rr"><span class="t-c" data-i="{lab}">{ui(lab)}</span><span class="t-r">2027</span></span></header>
 <div class="topbg" id="topbg"></div>
-<div class="langs" id="langs" role="group" aria-label="Idioma">{langs(path)}</div>
+<nav class="langs" id="langs" aria-label="Idioma">{langs(path)}</nav>
 <nav class="dock" id="dock" aria-label="Principal" data-idx="{idx}"><span class="ind" id="ind"></span>
-<a href="{BASE}" data-cur="land" data-i-aria="dock_home" aria-label="{E(ui('dock_home'))}"{cur(0)}><img src="/assets/emoji/house.png" width="64" height="64" alt="" draggable="false"></a>
-<a href="{BASE}portfolio.html" data-cur="proj" data-i-aria="dock_home2" aria-label="{E(ui('dock_home2'))}"{cur(1)}><img src="/assets/emoji/eyes.png" width="64" height="64" alt="" draggable="false"></a>
-<a href="{BASE}sobre-mi.html" data-cur="about" data-i-aria="dock_about" aria-label="{E(ui('dock_about'))}"{cur(2)}><img src="/assets/emoji/hand.png" width="64" height="64" alt="" draggable="false"></a>
-<a href="{BASE}contacto.html" data-cur="contact" data-i-aria="dock_contact" aria-label="{E(ui('dock_contact'))}"{cur(3)}><img src="/assets/emoji/phone.png" width="64" height="64" alt="" draggable="false"></a></nav>
+<a href="{BASE}" data-cur="land" data-i-aria="dock_home" aria-label="{E(ui('dock_home'))}"{cur(0)}><img src="/assets/emoji/house.webp" width="64" height="64" alt="" loading="lazy" fetchpriority="low" draggable="false"></a>
+<a href="{BASE}portfolio.html" data-cur="proj" data-i-aria="dock_home2" aria-label="{E(ui('dock_home2'))}"{cur(1)}><img src="/assets/emoji/eyes.webp" width="64" height="64" alt="" loading="lazy" fetchpriority="low" draggable="false"></a>
+<a href="{BASE}sobre-mi.html" data-cur="about" data-i-aria="dock_about" aria-label="{E(ui('dock_about'))}"{cur(2)}><img src="/assets/emoji/hand.webp" width="64" height="64" alt="" loading="lazy" fetchpriority="low" draggable="false"></a>
+<a href="{BASE}contacto.html" data-cur="contact" data-i-aria="dock_contact" aria-label="{E(ui('dock_contact'))}"{cur(3)}><img src="/assets/emoji/phone.webp" width="64" height="64" alt="" loading="lazy" fetchpriority="low" draggable="false"></a></nav>
 '''
 def scripts(more=()):
-    return f'<script src="{ver("js/data.js")}"></script>\n<script src="{ver("js/app.js")}" defer></script>\n<script src="{ver("js/sound.js")}" defer></script>\n' + ''.join(f'<script src="{ver(f"js/{m}.js")}" data-pg="{m}" defer></script>\n' for m in more)
+    return f'<script src="{ver("js/data.js")}" defer></script>\n<script src="{ver("js/app.js")}" defer></script>\n<script src="{ver("js/sound.js")}" defer></script>\n' + ''.join(f'<script src="{ver(f"js/{m}.js")}" data-pg="{m}" defer></script>\n' for m in more)
 ARW = '<i aria-hidden="true"><svg viewBox="0 0 10 10"><path d="M.8 9.2 9.2.8M2.4.8h6.8v6.8"/></svg></i>'
 STAR = '<svg viewBox="0 0 100 96" aria-hidden="true"><path d="M50 3 61.5 37 97.5 37.5 68.7 59 79.4 93.3 50 72.5 20.6 93.3 31.3 59 2.5 37.5 38.5 37Z"/></svg>'
 def RVF(): return f'<br><a href="{BASE}resenas.html" data-i="r_h">{ui("r_h")}</a>' if RESENAS_API else ''
+def legal_links(ks, sep): return sep.join(f'<a href="{BASE}{k}.html" data-i="lg_{k.replace("-", "_")}">{ui("lg_" + k.replace("-", "_"))}</a>' for k in ks)
+def legal_page(k):
+    """Una página legal. Los textos y tus datos están en legal.py"""
+    n, title, desc, secs = LEGAL[CUR][k]; et = ETIQ[CUR]; url = f'{SITE}{BASE}{k}.html'; body = ''
+    datos = [('nombre', E(TITULAR['nombre'])), ('marca', 'Mr. Izquierdo'), ('nif', E(TITULAR['nif'])), ('direccion', E(TITULAR['direccion']) or ui('f_4').split('<br>')[0]), ('act', et['act_v']), ('correo', maila()), ('tel', f'<a href="tel:{PHONE}">+34 648 74 97 85</a>')]
+    def par(x):
+        if x == '{titular}': return '<dl>' + ''.join(f'<div><dt>{et[a]}</dt><dd>{v}</dd></div>' for a, v in datos if v) + '</dl>'
+        if x == '{boton}': return f'<p><button type="button" class="spill" data-ck data-cur="click"><span>{et["ajustar"]}</span></button></p>'
+        x = re.sub(r'\*\*(.+?)\*\*', r'<b>\1</b>', E(x, quote=False))
+        x = re.sub(r'\[(.+?)\]\((.+?)\)', lambda m: f'<a href="{m[2]}" target="_blank" rel="noopener">{m[1]}</a>' if m[2].startswith('http') else f'<a href="{BASE}{m[2]}">{m[1]}</a>', x)
+        return '<p>' + x.replace('{correo}', maila()) + '</p>'
+    for t, ps in secs: body += f'<section class="lgs"><h2>{E(t, quote=False)}</h2><div>{"".join(par(x) for x in ps)}</div></section>\n'
+    nav = ''.join(f'<a class="spill" href="{BASE}{q}.html" data-cur="click"{" aria-current=" + chr(34) + "page" + chr(34) if q == k else ""}><span>{LEGAL[CUR][q][0]}</span></a>' for q in ORDEN)
+    h = head(title, desc, k + '.html', ld(ctx({"@type": "WebPage", "name": n, "url": url, "inLanguage": CUR, "publisher": {"@id": SITE + "/#negocio"}}, business(), person())))
+    h += f'''<body data-page="legal" data-root="/">
+{shell(3, k + '.html', 'lg_h')}<main class="lg" id="main"><h1 class="rvt">{n}</h1><nav class="spills" aria-label="{ui('lg_h')}">{nav}</nav>
+{body}<p class="lgf">{et['fecha']}: {FECHA[CUR]}. {et['manda']}</p></main>
+{foot()}{scripts()}</body></html>
+'''
+    w(out(k + '.html'), h)
 def reviews(h):
     # reseñas detrás de las fichas: las trae js/resenas.js. Cada estrella lleva a escribir una con esa nota ya puesta
     if not RESENAS_API: return ''
@@ -161,7 +189,7 @@ def foot():
     pills = ''.join(f'<a class="fp fp-{k}" href="{BASE}{SERVICE_PAGE[k]}" data-cur="click"><span data-i="fp_{k}">{ui("fp_" + k)}</span>{ARW}</a>' for k in ('brand', 'rrss', 'camp', 'web'))
     return f'''<footer class="foot" id="foot"><div class="fhead"><div class="fbig" id="fbig" data-cur="me" aria-hidden="true">Izquierdo</div><nav class="fps" data-i-aria="f_h2" aria-label="{E(ui('f_h2'))}">{pills}</nav></div>
 <div class="flinks"><a href="https://wa.me/{PHONE[1:]}" target="_blank" rel="noopener">Whatsapp{ARW}</a><a href="{INSTA}" target="_blank" rel="noopener">Instagram{ARW}</a><a href="{TIKTOK}" target="_blank" rel="noopener">TikTok{ARW}</a>{maila(txt="E-mail" + ARW)}</div>
-<div class="fcols"><div><h2 data-i="f_h1">{ui('f_h1')}</h2><p data-ih="f_1">{ui('f_1')}</p></div><div><h2 data-i="f_h2">{ui('f_h2')}</h2><p data-ih="f_2">{ui('f_2')}</p></div><div><h2 data-i="f_h3">{ui('f_h3')}</h2><p>{maila()}<br><a href="tel:{PHONE}">+34 648 74 97 85</a><br><a href="{INSTA}" target="_blank" rel="noopener">Instagram</a>{RVF()}{'<br><button type="button" class="ckb" data-ck>Cookies</button>' if CLARITY or GA4 else ''}</p></div><div><h2 data-i="f_h4">{ui('f_h4')}</h2><p data-ih="f_4">{ui('f_4')}</p></div></div></footer>
+<div class="fcols"><div><h2 data-i="f_h1">{ui('f_h1')}</h2><p data-ih="f_1">{ui('f_1')}</p></div><div><h2 data-i="f_h2">{ui('f_h2')}</h2><p data-ih="f_2">{ui('f_2')}</p></div><div><h2 data-i="f_h3">{ui('f_h3')}</h2><p>{maila()}<br><a href="tel:{PHONE}">+34 648 74 97 85</a><br><a href="{INSTA}" target="_blank" rel="noopener">Instagram</a>{RVF()}{'<br><button type="button" class="ckb" data-ck data-i="ck_f">' + ui('ck_f') + '</button>' if CLARITY or GA4 else ''}</p></div><div><h2 data-i="f_h4">{ui('f_h4')}</h2><p data-ih="f_4">{ui('f_4')}</p><p class="fleg">{legal_links(ORDEN, '<br>')}</p></div></div></footer>
 '''
 def person():
     return {"@type": "Person", "@id": SITE + "/#alex", "name": "Alex Izquierdo", "alternateName": "Mr. Izquierdo", "jobTitle": JOB[CUR],
@@ -202,7 +230,9 @@ def service_page(key):
         media = f'<video autoplay muted loop playsinline preload="auto" poster="/assets/posters/{vsl}.webp" aria-hidden="true" tabindex="-1" disablepictureinpicture><source src="/assets/proyectos/{vsl}/{vfn}" type="video/mp4"></video>'
     else:
         isl, ifn = S['img']; iw, ih = MEDIA.get(isl, {}).get(ifn) or (2200, 1361); ialt = S['alt'][CUR] if 'alt' in S else ALTS[isl][ifn][CUR]
-        media = f'<img src="/assets/proyectos/{isl}/{ifn}" alt="{E(ialt)}" width="{iw}" height="{ih}" fetchpriority="high" decoding="async" draggable="false">'
+        mv = f'/assets/movil/{isl}-{ifn[:-5]}'   # versión para el móvil (900 px de ancho): assets/movil/<proyecto>-<foto>.avif y .webp
+        src = ''.join(f'<source media="(max-width:760px)" type="image/{x}" srcset="{mv}.{x}">' for x in ('avif', 'webp') if os.path.exists(ROOT + mv + '.' + x))
+        media = f'<picture>{src}<img src="/assets/proyectos/{isl}/{ifn}" alt="{E(ialt)}" width="{iw}" height="{ih}" fetchpriority="high" decoding="async" draggable="false"></picture>'
     more = ''.join(f'<a class="spill" href="{BASE}{SERVICE_PAGE[k]}" data-cur="click"><span>{E(ui("s_" + k))}</span><i>↗</i></a>' for k, _ in SERVICES if k != key)
     items = ''
     for ti, tx, sl in S['items']:
@@ -216,6 +246,7 @@ def service_page(key):
     h = head(b('m'), b('d'), pg, ld(ctx(person(), business(),
         {"@type": "Service", "@id": url + "#servicio", "name": b('h1'), "serviceType": S['type'], "description": b('d'), "url": url, "provider": {"@id": SITE + "/#negocio"}, "areaServed": {"@type": "City", "name": "Madrid"}},
         {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Mr. Izquierdo", "item": SITE + BASE}, {"@type": "ListItem", "position": 2, "name": ui('s_title'), "item": SITE + BASE + "sobre-mi.html"}, {"@type": "ListItem", "position": 3, "name": ui("s_" + key), "item": url}]})))
+    if 'img' in S and 'link' not in S and 'video' not in S and os.path.exists(ROOT + mv + '.avif'): h = h.replace('<link rel="preload"', f'<link rel="preload" as="image" type="image/avif" href="{mv}.avif" media="(max-width:760px)" fetchpriority="high">\n<link rel="preload"', 1)
     h += f'''<body data-page="service" data-root="/">
 {shell(2, pg, 's_title')}<main class="about" id="main">
 <div class="vid{' ' + S['cls'] if S.get('cls') else ''}">{media}</div>
@@ -240,7 +271,7 @@ def gen_lang(l):
     # ---- Portada
     h = head(ui('m_home'), ui('d_home'), '', ld(ctx(person(), business(), {"@type": "WebSite", "name": "Mr. Izquierdo", "url": SITE + "/", "inLanguage": L})), theme='#111111')
     # apertura: solo al abrir o recargar la web (no al volver a la portada), y nunca para buscadores, ahorro de datos o movimiento reducido
-    h = h.replace('</head>', '''<script>(function(d,n){try{var t=(performance.getEntriesByType('navigation')[0]||{}).type,s=sessionStorage;if(n.webdriver||/bot|crawl|spider|slurp|lighthouse|pagespeed|headless|facebookexternalhit|preview/i.test(n.userAgent)||(n.connection&&n.connection.saveData)||matchMedia('(prefers-reduced-motion:reduce)').matches||(s.izq_in&&t!=='reload'))return;d.classList.add('intro');var p=innerWidth>innerHeight?'pc':'movil',a=window.__intro=[];[5,6,2,1,7,3,4,8,9].forEach(function(k,i){var m=new Image();m.decoding='async';m.fetchPriority=i<1?'high':'low';m.src='/assets/inicio/'+p+'-'+k+'.webp';a.push(m)});setTimeout(function(){if(!window.__introOn)d.classList.remove('intro')},6000)}catch(e){}})(document.documentElement,navigator)</script></head>''')
+    h = h.replace('</head>', '''<script>(function(d,n){try{var t=(performance.getEntriesByType('navigation')[0]||{}).type,s=sessionStorage;if(n.webdriver||/bot|crawl|spider|slurp|lighthouse|pagespeed|headless|facebookexternalhit|preview/i.test(n.userAgent)||(n.connection&&n.connection.saveData)||matchMedia('(prefers-reduced-motion:reduce)').matches||(s.izq_in&&t!=='reload'))return;d.classList.add('intro');var a=window.__intro=[],g=window.__introGo=function(){if(a.length)return;var p=innerWidth>innerHeight?'pc':'movil';[5,6,2,1,7,3,4,8,9].forEach(function(k,i){var m=new Image();m.decoding='async';m.fetchPriority=i<1?'high':'low';m.src='/assets/inicio/'+p+'-'+k+'.webp';a.push(m)})};requestAnimationFrame(function(){setTimeout(g)});setTimeout(function(){if(!window.__introOn)d.classList.remove('intro')},6000)}catch(e){}})(document.documentElement,navigator)</script></head>''')
     h += f'''<body data-page="land" data-root="/">
 {shell(0)}<main class="land" id="main"><h1 class="sr" data-i="h1_home">{ui('h1_home')}</h1>
 <section class="lb lb1"><a class="lpill" href="{BASE}sobre-mi.html#servicios" data-cur="click"><span data-i="l_btn1">{ui('l_btn1')}</span><i>↗</i></a>
@@ -298,6 +329,7 @@ def gen_lang(l):
 <div class="cb"><p class="lab" data-i="c_call">{ui('c_call')}</p><button class="big" id="phoneBtn" type="button" aria-haspopup="dialog">{PHONE_TXT}</button></div>
 <div class="cb"><p class="lab" data-i="c_write">{ui('c_write')}</p>{maila(' class="big"')}</div>
 <div class="pop" id="pop" role="dialog" aria-modal="true" hidden><div class="pop-in"><a class="pill" href="https://wa.me/{PHONE[1:]}" target="_blank" rel="noopener" data-i="c_wa">{ui('c_wa')}</a><a class="pill" href="tel:{PHONE}" data-i="c_tel">{ui('c_tel')}</a><button class="pill ghostb" type="button" id="popx" data-i="c_close">{ui('c_close')}</button></div></div>
+<p class="cleg">{legal_links(['aviso-legal', 'privacidad', 'cookies', 'contratacion'], ' ')}</p>
 </main>
 {scripts(['contact'])}</body></html>
 '''
@@ -315,11 +347,10 @@ def gen_lang(l):
 <label class="rfl"><span data-i="r_proj">{ui('r_proj')}</span><input name="proyecto" type="text" maxlength="60" autocomplete="organization"></label>
 <label class="rfl"><span data-i="r_text">{ui('r_text')}</span><textarea name="texto" rows="3" maxlength="1000" required></textarea></label>
 <label class="rfw" aria-hidden="true">Web<input name="web" type="text" tabindex="-1" autocomplete="off"></label>
-<label class="rfk" data-cur="click"><input name="acepta" type="checkbox" required><i aria-hidden="true"></i><span data-i="r_ok">{ui('r_ok')}</span></label>
+<p class="rfk" id="rfk"><span data-i="r_ok">{ui('r_ok')}</span> <a href="{BASE}privacidad.html" data-i="lg_privacidad">{ui('lg_privacidad')}</a></p>
 <div id="rft"></div><p class="rfe" id="rfe" role="alert"></p>
-<button class="fi rfb" type="submit" data-cur="click"><span class="fn" id="rfb" data-i="r_send">{ui('r_send')}</span>{ARW}</button>
-<p class="rfg"><a href="{MAPS_RESENA}" target="_blank" rel="noopener" data-cur="click"><span data-i="r_or">{ui('r_or')}</span>{ARW}</a></p>
-<details class="rfp"><summary data-cur="click" data-i="r_pv">{ui('r_pv')}</summary><p data-i="r_pt">{ui('r_pt')}</p></details></form></main>
+<button class="fi rfb" type="submit" aria-describedby="rfk" data-cur="click"><span class="fn" id="rfb" data-i="r_send">{ui('r_send')}</span>{ARW}</button>
+<p class="rfg"><a href="{MAPS_RESENA}" target="_blank" rel="noopener" data-cur="click"><span data-i="r_or">{ui('r_or')}</span>{ARW}</a></p></form></main>
 {foot()}{scripts(['resenas'])}</body></html>
 '''
         w(out('resenas.html'), h)
@@ -354,11 +385,13 @@ def gen_lang(l):
 '''
         w(out(f'proyectos/{s}.html'), h)
 
+    for k in ORDEN: legal_page(k)
+
 for l in L: gen_lang(l)
 
 # ---- 404 (solo en la raíz; no se indexa)
 CUR = 'es'; BASE = '/'
-h = head('404 | Mr. Izquierdo', ui('nf_t'), '404.html', noindex=True)
+h = head('Página no encontrada (404) | Mr. Izquierdo', 'Esta página no existe o ha cambiado de sitio. Vuelve al portfolio de Mr. Izquierdo, director creativo y diseñador gráfico en Madrid.', '404.html', noindex=True)
 h += f'''<body data-page="nf" data-root="/">
 {shell(0)}<main class="nf" id="main"><h1 class="sr">404</h1><div class="nfn" aria-hidden="true"><span>4</span><a class="nfo" id="nfo" href="/portfolio.html" tabindex="-1" data-cur="proj"></a><span>4</span></div>
 <p class="nft"><span data-i="nf_t">{ui('nf_t')}</span> <span data-i="nf_b">{ui('nf_b')}</span></p>
@@ -368,12 +401,12 @@ h += f'''<body data-page="nf" data-root="/">
 w('404.html', h)
 
 # ---- SEO / varios
-pages = ['', 'portfolio.html', 'sobre-mi.html'] + list(SERVICE_PAGE.values()) + ['contacto.html'] + (['resenas.html'] if RESENAS_API else []) + [f"proyectos/{p['slug']}.html" for p in PROJECTS]
+pages = ['', 'portfolio.html', 'sobre-mi.html'] + list(SERVICE_PAGE.values()) + ['contacto.html'] + (['resenas.html'] if RESENAS_API else []) + [f"proyectos/{p['slug']}.html" for p in PROJECTS] + [k + '.html' for k in ORDEN]
 def alts(pg): return ''.join(f'<xhtml:link rel="alternate" hreflang="{l}" href="{SITE}{base_of(l)}{pg}"/>' for l in L) + f'<xhtml:link rel="alternate" hreflang="x-default" href="{SITE}/{pg}"/>'
 sm = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n'
 for l in L:
     for pg in pages:
-        pr = '1.0' if pg == '' and l == 'es' else '0.8' if pg in ('', 'portfolio.html', 'sobre-mi.html', *SERVICE_PAGE.values()) else '0.7'
+        pr = '1.0' if pg == '' and l == 'es' else '0.8' if pg in ('', 'portfolio.html', 'sobre-mi.html', *SERVICE_PAGE.values()) else '0.2' if pg[:-5] in ORDEN else '0.7'
         sm += f'<url><loc>{SITE}{base_of(l)}{pg}</loc><lastmod>{TODAY}</lastmod><changefreq>monthly</changefreq><priority>{pr}</priority>{alts(pg)}</url>\n'
 w('sitemap.xml', sm + '</urlset>\n')
 bots = ['GPTBot', 'OAI-SearchBot', 'ChatGPT-User', 'ClaudeBot', 'Claude-User', 'Claude-SearchBot', 'PerplexityBot', 'Google-Extended', 'Applebot-Extended', 'CCBot', 'Bytespider']
@@ -401,4 +434,4 @@ Español ({SITE}/), inglés ({SITE}/en/), francés ({SITE}/fr/) y chino ({SITE}/
 w('llms.txt', llm)
 w('manifest.webmanifest', json.dumps({"name": "Mr. Izquierdo", "short_name": "Izquierdo", "start_url": "/", "display": "standalone", "background_color": "#F7F7F5", "theme_color": "#F7F7F5",
    "icons": [{"src": "/assets/icon-192.png", "sizes": "192x192", "type": "image/png"}, {"src": "/assets/icon-512.png", "sizes": "512x512", "type": "image/png"}]}, indent=1))
-print('ok')
+print('ok' if TITULAR['nif'] and TITULAR['direccion'] and len(TITULAR['nombre'].split()) > 2 else 'ok, pero al aviso legal le faltan datos tuyos: nombre completo, NIF o dirección (TITULAR, en herramientas/legal.py)')

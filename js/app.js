@@ -110,7 +110,7 @@
     el.textContent = ''; el.appendChild(f); return out;
   }
   /* palabra de la cabecera: la vieja sube y sale entera mientras la nueva entra desde abajo, recortadas por la misma ventana */
-  var HEAD = { land: 'portfolio', home: 'dock_home2', project: 'dock_home2', about: 'dock_about', service: 's_title', contact: 'dock_contact', reviews: 'r_h' }, headT = 0;
+  var HEAD = { land: 'portfolio', home: 'dock_home2', project: 'dock_home2', about: 'dock_about', service: 's_title', contact: 'dock_contact', reviews: 'r_h', legal: 'lg_h' }, headT = 0;
   function setHead(key, now) {
     var c = $('.t-c'); if (!c || (c.dataset.i === key && !now)) return;
     var old = c.dataset.txt || c.textContent, neu = T(key); c.dataset.i = key; c.dataset.txt = neu; clearTimeout(headT);
@@ -189,7 +189,7 @@
       var dy = Math.min(0, ft - bottomRest - gap), dt = bottomRest + dy - dock.offsetHeight; dock.style.setProperty('--dy', dy + 'px'); html.style.setProperty('--ckdy', dy + 'px');
       /* la barra se aparta mientras un botón grande o el título del formulario de reseñas pasan por su sitio, para que se lea */
       dock.classList.toggle('duck', !dock.querySelector(':focus-visible') && $$('.rvc,.rfb,.rf>.rvt').some(function (b) { var r = b.getBoundingClientRect(); return r.height && r.bottom > dt - 4 && r.top < bottomRest + dy; }));
-      if (tbg) tbg.style.opacity = (page === 'about' || page === 'service' || page === 'reviews' ? ft > 70 : page === 'project' ? (filesUp() || scrollY > innerHeight * .45) : false) ? 1 : 0;
+      if (tbg) tbg.style.opacity = (page === 'about' || page === 'service' || page === 'reviews' || page === 'legal' ? ft > 70 : page === 'project' ? (filesUp() || scrollY > innerHeight * .45) : false) ? 1 : 0;
     };
     var req = function () { if (!ticking) { ticking = true; requestAnimationFrame(upd); } };
     __on(window, 'scroll', req, { passive: true }); __on(window, 'resize', req); req();
@@ -300,7 +300,7 @@
     page$(url).then(function (nd) { return wait(nd._im && nd._im.decode && nd._im.decode(), 700).then(function () { return nd; }); }).then(function (nd) {
       if (!nd.body || !nd.body.dataset.page) throw 0;
       /* si la web se ha actualizado mientras estaba abierta, carga la página entera para no mezclar versiones */
-      var sig = function (d) { return ['link[rel=stylesheet]', 'script[src*="/app.js"]', 'script[src*="/data.js"]', 'script[src*="/sound.js"]'].map(function (q) { var e = d.querySelector(q); return e && (e.getAttribute('href') || e.getAttribute('src')); }).join(); };
+      var sig = function (d) { return ['style[data-v]', 'script[src*="/app.js"]', 'script[src*="/data.js"]', 'script[src*="/sound.js"]'].map(function (q) { var e = d.querySelector(q); return e && (e.dataset.v || e.getAttribute('src')); }).join(); };
       if (sig(nd) !== sig(doc)) { if (noPush) location.reload(); else location.href = url; return; }
       nd = nd.cloneNode(true);
       var kind = kindOf(nd.body.dataset.page, from), was = slug, moving = false;
@@ -347,7 +347,7 @@
   function later() { var me = cleanups; setTimeout(function () { if (cleanups === me) kinetic(true); }, 250); }
   function initPage() {
     page = body.dataset.page; slug = body.dataset.slug;
-    var di = page === 'about' || page === 'service' || page === 'reviews' ? 2 : page === 'contact' ? 3 : (page === 'home' || page === 'project') ? 1 : 0; setDock(di, true);
+    var di = page === 'about' || page === 'service' || page === 'reviews' ? 2 : page === 'contact' || page === 'legal' ? 3 : (page === 'home' || page === 'project') ? 1 : 0; setDock(di, true);
     applyLang(); mails(); setHead(HEAD[page] || 'portfolio', first); initChrome();
     /* en la primera carga lo cinético espera a que la página haya terminado, y no toca lo que ya se está leyendo */
     if (!first) kinetic(); else if (doc.readyState === 'complete') later(); else addEventListener('load', later, { once: true });
@@ -360,11 +360,11 @@
   if (D.CF && !isBot && /(^|\.)mrizquierdo\.com$/.test(location.hostname)) addEventListener('load', function () {
     var s = doc.createElement('script'); s.type = 'module'; s.src = 'https://static.cloudflareinsights.com/beacon.min.js'; s.dataset.cfBeacon = JSON.stringify({ token: D.CF }); body.appendChild(s);
   });
-  /* Clarity (mapas de calor) y Google Analytics: solo tras un «sí». El aviso es una línea que se va sola; irse o ignorarlo cuenta como no.
+  /* Clarity (mapas de calor) y Google Analytics: solo tras un «sí». El aviso es una línea que espera la respuesta; ignorarlo cuenta como no.
      Respuesta en localStorage.ck: '1|fecha' (vale un año) o '0|fecha' (seis meses) */
   (function () {
     if (!(D.CL || D.GA) || isBot) return;
-    var real = /(^|\.)mrizquierdo\.com$/.test(location.hostname), ck = null, tm = 0, on = false;
+    var real = /(^|\.)mrizquierdo\.com$/.test(location.hostname), ck = null, on = false;
     function saved() { var v = (safeGet('ck') || '').split('|'), d = (Date.now() - v[1]) / 864e5; return v[1] && d < (v[0] === '1' ? 365 : 182) ? v[0] : null; }
     function add(u) { var s = doc.createElement('script'); s.async = true; s.src = u; doc.head.appendChild(s); }
     function clarity() {
@@ -382,7 +382,7 @@
       window.clarity('consentv2', { ad_Storage: 'denied', analytics_Storage: 'granted' });
       add('https://www.clarity.ms/tag/' + D.CL);
     }
-    function hide() { clearTimeout(tm); if (!ck) return; var n = ck; ck = null; n.classList.remove('in'); setTimeout(function () { n.remove(); }, 400); }
+    function hide() { if (!ck) return; var n = ck; ck = null; n.classList.remove('in'); setTimeout(function () { n.remove(); }, 400); }
     function answer(v) {
       safeSet('ck', v + '|' + Date.now()); hide(); if (v === '1') { clarity(); return; }
       if (on) { try { if (D.CL) window.clarity('consentv2', { ad_Storage: 'denied', analytics_Storage: 'denied' }); } catch (e) {}
@@ -393,24 +393,21 @@
       if (ck) return; var q = doc.createElement('span'), p = doc.createElement('div'), r = doc.createElement('div'), i;
       ck = doc.createElement('section'); ck.className = 'ck'; ck.setAttribute('aria-label', 'Cookies');
       q.textContent = T('ck_q'); r.className = 'ckr'; p.className = 'cki'; p.id = 'cki'; p.hidden = !open; p.textContent = T('ck_t') + ' ';
-      [D.CL && ['https://privacy.microsoft.com/privacystatement', 'ck_m'], D.GA && ['https://policies.google.com/privacy', 'ck_g']].forEach(function (x) {
-        if (!x) return; var a = doc.createElement('a'); a.href = x[0]; a.target = '_blank'; a.rel = 'noopener'; a.textContent = T(x[1]); p.appendChild(a); p.appendChild(doc.createTextNode(' '));
+      [[(lang === 'es' ? '/' : '/' + lang + '/') + 'cookies.html', 'lg_cookies'], D.CL && ['https://privacy.microsoft.com/privacystatement', 'ck_m'], D.GA && ['https://policies.google.com/privacy', 'ck_g']].forEach(function (x) {
+        if (!x) return; var a = doc.createElement('a'); a.href = x[0]; if (x[0].charAt(0) !== '/') { a.target = '_blank'; a.rel = 'noopener'; } a.textContent = T(x[1]); p.appendChild(a); p.appendChild(doc.createTextNode(' '));
       });
-      i = b('ck_i', function () { p.hidden = !p.hidden; i.setAttribute('aria-expanded', !p.hidden); clearTimeout(tm); }); i.className = 'ckm'; i.setAttribute('aria-controls', 'cki'); i.setAttribute('aria-expanded', !!open);
+      i = b('ck_i', function () { p.hidden = !p.hidden; i.setAttribute('aria-expanded', !p.hidden); }); i.className = 'ckm'; i.setAttribute('aria-controls', 'cki'); i.setAttribute('aria-expanded', !!open);
       [q, b('ck_y', function () { answer('1'); }), b('ck_n', function () { answer('0'); }), i].forEach(function (n) { r.appendChild(n); });
       ck.appendChild(p); ck.appendChild(r); (dock || body.lastChild).insertAdjacentElement('afterend', ck);
       var n = ck; requestAnimationFrame(function () { requestAnimationFrame(function () { n.classList.add('in'); }); });
-      if (open) { n.querySelector('.ckr button').focus({ preventScroll: true }); return; }
-      var later = function () { clearTimeout(tm); if (p.hidden && ck === n) tm = setTimeout(hide, 12000); };
-      n.addEventListener('pointerenter', function () { clearTimeout(tm); }); n.addEventListener('pointerleave', later);
-      n.addEventListener('focusin', function () { clearTimeout(tm); }); n.addEventListener('focusout', later); later();
+      if (open) n.querySelector('.ckr button').focus({ preventScroll: true });
     }
     doc.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('[data-ck]')) show(true); });
     window.addEventListener('langchange', function () { if (ck) { var o = !$('.cki', ck).hidden; ck.remove(); ck = null; show(o); } });
     var v = saved(); if (v === '1') { if (doc.readyState === 'complete') clarity(); else addEventListener('load', clarity); }
-    /* se pregunta una vez por visita, con la página ya asentada; si el navegador pide privacidad (GPC), no se pregunta */
-    if (v || sget('ckv') || navigator.globalPrivacyControl) return;
-    var ask = function () { setTimeout(function () { sset('ckv', '1'); show(); }, html.classList.contains('intro') ? 7000 : 2500); };
+    /* se pregunta en cada página hasta que se conteste, con la página ya asentada; si el navegador pide privacidad (GPC), no se pregunta */
+    if (v || navigator.globalPrivacyControl) return;
+    var ask = function () { setTimeout(show, html.classList.contains('intro') ? 7000 : 1200); };
     if (doc.readyState === 'complete') ask(); else addEventListener('load', ask);
   })();
   /* en la portada, con todo ya cargado, se adelantan las primeras miniaturas de proyectos */

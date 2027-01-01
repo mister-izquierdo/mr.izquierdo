@@ -1,7 +1,7 @@
 IZQUIERDO · web v2
 ==================
 Abrir: carpeta en VS Code → Live Server sobre index.html (o subir tal cual a GitHub Pages).
-Sin librerías externas: solo HTML, CSS y JS. Fuente Inter Regular alojada en /fonts. Cookies: solo las de Microsoft Clarity y solo si la persona dice que sí (ver el final).
+Sin librerías externas: solo HTML, CSS y JS. Fuente Inter Regular alojada en /fonts. Cookies: solo las de Microsoft Clarity y Google Analytics, y solo si la persona acepta (ver el final).
 
 IMÁGENES DE PROYECTOS (mañana)
 1) Portadas de la HOME  →  assets/proyectos/<proyecto>/rectangulo-horizontal.webp   (PC)
@@ -75,3 +75,11 @@ IMÁGENES (versión final)
 - El identificador es CLARITY en herramientas/data.py; vacío, desaparecen Clarity y el aviso. Los textos son ck_* en el mismo archivo.
 - Clarity solo se carga en mrizquierdo.com y después de un «sí». Ignorar el aviso cuenta como no. «Cookies», en el pie, permite cambiar de opinión.
 - Google Analytics 4: pegar el ID de medición (G-…) en GA4, en herramientas/data.py, y ejecutar build.py. Usa el mismo «sí» y el texto del aviso pasa a nombrar a Google solo.
+
+=== PÁGINAS LEGALES ===
+- Textos y tus datos (TITULAR) en herramientas/legal.py. Son cinco páginas por idioma. Después: python herramientas/build.py
+- Si cambias de herramientas (analítica, correo, reseñas), actualiza también privacidad y cookies en ese archivo.
+
+=== VELOCIDAD ===
+- build.py mete css/style.css dentro de cada página (se pinta sin esperar otro archivo): después de tocar el CSS hay que ejecutar build.py.
+- La foto principal de un servicio tiene versión de móvil en assets/movil/<proyecto>-<foto>.avif y .webp (900 px de ancho). Si cambias la foto, haz también esas dos.

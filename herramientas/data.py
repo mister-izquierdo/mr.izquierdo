@@ -94,10 +94,10 @@ UI = {
               'Alex Izquierdo, directeur créatif indépendant, graphiste et monteur vidéo. Je construis des marques sans jouer sur le prix.',
               'Alex Izquierdo，独立创意总监、平面设计师与视频剪辑师。我做品牌，不靠价格竞争。'),
  'm_contact': t('Contacto | Mr. Izquierdo', 'Contact | Mr. Izquierdo', 'Contact | Mr. Izquierdo', '联系 | Mr. Izquierdo'),
- 'd_contact': t('Habla con Mr. Izquierdo: llama o escribe por WhatsApp al +34 648 74 97 85 o envíale un e-mail.',
-                'Talk to Mr. Izquierdo: call or message on WhatsApp at +34 648 74 97 85 or send an email.',
-                'Parle à Mr. Izquierdo : appelle ou écris sur WhatsApp au +34 648 74 97 85 ou envoie un e-mail.',
-                '联系 Mr. Izquierdo：拨打或通过 WhatsApp 联系 +34 648 74 97 85，或发送电子邮件。'),
+ 'd_contact': t('Habla con Mr. Izquierdo: llama o escribe por WhatsApp al +34 648 74 97 85 o envíale un e-mail. Branding, web, redes y campañas desde Madrid.',
+                'Talk to Mr. Izquierdo: call or message on WhatsApp at +34 648 74 97 85 or send an email. Branding, web, social media and campaigns from Madrid.',
+                'Parle à Mr. Izquierdo : appelle ou écris sur WhatsApp au +34 648 74 97 85 ou envoie un e-mail. Branding, web, réseaux et campagnes depuis Madrid.',
+                '联系 Mr. Izquierdo：拨打或通过 WhatsApp 联系 +34 648 74 97 85，或发送电子邮件。品牌、网页、社交媒体与广告活动，来自马德里。'),
 }
 
 CAT = {
@@ -558,14 +558,14 @@ MAPS_RESENA = 'https://g.page/r/CR5f4M4pmFD-EBM/review'                       # 
 ANALITICA = '0accec841afb433f99b007c39918cac4'        # identificador público de Cloudflare Web Analytics (sin cookies). Vacío: sin analítica
 CLARITY = 'zzmti0pqjm'        # Microsoft Clarity (mapas de calor y recorridos). Solo se carga si la persona dice que sí. Vacío: ni Clarity ni aviso
 UI.update({
- 'ck_q': t('¿Cookies para mejorar la web?', 'Cookies to improve this site?', 'Cookies pour améliorer le site ?', '允许用 Cookie 改进网站吗？'),
- 'ck_y': t('Sí', 'Yes', 'Oui', '好'),
- 'ck_n': t('No', 'No', 'Non', '不'),
+ 'ck_q': t('¿Cookies de análisis?', 'Analytics cookies?', 'Cookies de mesure ?', '分析 Cookie？'),
+ 'ck_y': t('Aceptar', 'Accept', 'Accepter', '接受'), 'ck_f': t('Cambiar cookies', 'Change cookies', 'Modifier les cookies', '更改 Cookie'), 'lg_h': t('Legal', 'Legal', 'Légal', '法律'),
+ 'ck_n': t('Rechazar', 'Reject', 'Refuser', '拒绝'),
  'ck_i': t('Info', 'Info', 'Info', '详情'),
- 'ck_t': t('Con tu permiso, Microsoft Clarity registra qué se toca y dónde se atasca la gente, para que yo pueda arreglar la web. Guarda cookies hasta un año y Microsoft puede tratar los datos fuera de Europa. Lo que escribas sale tapado. Sin tu sí no se carga nada, y puedes cambiarlo cuando quieras en «Cookies», al pie de la web. Responsable: Alex Izquierdo.',
-           'With your permission, Microsoft Clarity records what people tap and where they get stuck, so I can fix the site. It stores cookies for up to a year and Microsoft may process the data outside Europe. Anything you type is masked. Nothing loads without your yes, and you can change it any time under “Cookies” at the foot of the site. Controller: Alex Izquierdo.',
-           "Avec ton accord, Microsoft Clarity enregistre ce que les gens touchent et où ils bloquent, pour que je puisse corriger le site. Des cookies sont conservés jusqu'à un an et Microsoft peut traiter les données hors d'Europe. Ce que tu écris est masqué. Rien ne se charge sans ton oui, et tu peux changer d'avis quand tu veux dans « Cookies », en bas du site. Responsable : Alex Izquierdo.",
-           '经你同意后，Microsoft Clarity 会记录访客点击了哪里、在哪里卡住，方便我改进网站。Cookie 最多保存一年，微软可能在欧洲以外处理数据。你输入的内容会被遮盖。没有你的同意不会加载任何内容，你可以随时在网站底部的“Cookies”中更改。负责人：Alex Izquierdo。'),
+ 'ck_t': t('Con tu permiso, Microsoft Clarity registra qué se toca y dónde se atasca la gente, para que yo pueda arreglar la web. Guarda cookies hasta un año y Microsoft puede tratar los datos fuera de Europa. Lo que escribas sale tapado. Si no aceptas, no se carga nada, y puedes cambiarlo cuando quieras en «Cambiar cookies», al pie de la web. Responsable: Alex Izquierdo.',
+           'With your permission, Microsoft Clarity records what people tap and where they get stuck, so I can fix the site. It stores cookies for up to a year and Microsoft may process the data outside Europe. Anything you type is masked. Nothing loads unless you accept, and you can change it any time under “Change cookies” at the foot of the site. Controller: Alex Izquierdo.',
+           "Avec ton accord, Microsoft Clarity enregistre ce que les gens touchent et où ils bloquent, pour que je puisse corriger le site. Des cookies sont conservés jusqu'à un an et Microsoft peut traiter les données hors d'Europe. Ce que tu écris est masqué. Rien ne se charge sans ton accord, et tu peux changer d'avis quand tu veux dans « Modifier les cookies », en bas du site. Responsable : Alex Izquierdo.",
+           '经你同意后，Microsoft Clarity 会记录访客点击了哪里、在哪里卡住，方便我改进网站。Cookie 最多保存一年，微软可能在欧洲以外处理数据。你输入的内容会被遮盖。没有你的同意不会加载任何内容，你可以随时在网站底部的“更改 Cookie”中更改。负责人：Alex Izquierdo。'),
  'ck_m': t('Privacidad de Microsoft', 'Microsoft privacy', 'Confidentialité de Microsoft', '微软隐私声明'),
 })
 GA4 = 'G-7GSPMW4E9Q'        # Google Analytics 4: el ID de medición, empieza por G-. Se carga con el mismo «sí» que Clarity. Vacío: sin Analytics
@@ -591,13 +591,8 @@ UI.update({
  'r_name': t('Tu nombre', 'Your name', 'Ton nom', '你的名字'),
  'r_proj': t('Tu negocio o proyecto (si quieres)', 'Your business or project (optional)', 'Ton entreprise ou projet (facultatif)', '你的公司或项目（选填）'),
  'r_text': t('¿Qué tal fue trabajar conmigo?', 'How was working with me?', "C'était comment de travailler avec moi ?", '与我合作感觉如何？'),
- 'r_ok': t('He trabajado con Mr. Izquierdo y acepto que se publique mi nombre con la reseña.', 'I have worked with Mr. Izquierdo and agree to have my name published with the review.', "J'ai travaillé avec Mr. Izquierdo et j'accepte que mon nom soit publié avec l'avis.", '我曾与 Mr. Izquierdo 合作，并同意将我的名字与评价一同公开。'),
+ 'r_ok': t('Tu reseña y tu nombre se mostrarán en la web.', 'Your review and your name will be shown on this site.', 'Ton avis et ton nom seront affichés sur le site.', '你的评价和名字将显示在网站上。'),
  'r_send': t('Publicar', 'Publish', 'Publier', '发布'), 'r_wait': t('Enviando', 'Sending', 'Envoi', '发送中'),
- 'r_pv': t('Qué pasa con tus datos', 'What happens to your data', 'Que deviennent tes données', '你的数据如何处理'),
- 'r_pt': t('Los guarda Alex Izquierdo (Mr. Izquierdo) solo para publicar tu reseña: nombre, negocio, estrellas y texto. Están en Cloudflare, que también comprueba que no eres un robot. No se guarda tu IP ni se usan cookies de publicidad. Se publican las buenas y las malas; no se comprueba una a una que el autor sea cliente, y se retiran el spam y los insultos. Para cambiarla o borrarla, escríbeme. También puedes reclamar en aepd.es.',
-           'Alex Izquierdo (Mr. Izquierdo) keeps them only to publish your review: name, business, stars and text. They are stored at Cloudflare, which also checks you are not a robot. Your IP is not stored and there are no advertising cookies. Good and bad reviews are both published; authors are not individually verified as clients, and spam and insults are removed. To change or delete yours, write to me. You can also complain at aepd.es.',
-           "Alex Izquierdo (Mr. Izquierdo) les garde uniquement pour publier ton avis : nom, entreprise, étoiles et texte. Elles sont chez Cloudflare, qui vérifie aussi que tu n'es pas un robot. Ton IP n'est pas conservée et il n'y a pas de cookies publicitaires. Les bons et les mauvais avis sont publiés ; on ne vérifie pas un par un que l'auteur est client, et le spam et les insultes sont retirés. Pour modifier ou supprimer le tien, écris-moi. Tu peux aussi saisir aepd.es.",
-           'Alex Izquierdo（Mr. Izquierdo）仅为发布你的评价而保存：姓名、公司、星级和文字。数据存放在 Cloudflare，它也会验证你不是机器人。不保存你的 IP，也不使用广告 Cookie。好评差评都会发布；我们不逐一核实作者是否为客户，垃圾信息和辱骂会被移除。如需修改或删除，请写信给我。你也可以向 aepd.es 投诉。'),
  'r_done': t('Gracias. Ya está publicada.', 'Thank you. It is live.', "Merci. C'est publié.", '谢谢。已发布。'),
  'r_rev': t('Gracias. La reviso y la publico.', 'Thank you. I will check it and publish it.', 'Merci. Je la relis et je la publie.', '谢谢。审核后即会发布。'),
  'r_goo': t('Copiar y ponerla también en Google', 'Copy it and post it on Google too', 'Copier et la mettre aussi sur Google', '复制并同时发布到 Google'),
@@ -607,7 +602,6 @@ UI.update({
  'e_nombre': t('Falta tu nombre.', 'Your name is missing.', 'Il manque ton nom.', '请填写名字。'),
  'e_proyecto': t('Ese nombre de proyecto es muy largo.', 'That project name is too long.', 'Ce nom de projet est trop long.', '项目名称太长。'),
  'e_texto': t('Cuéntame un poco más: al menos 15 letras.', 'Tell me a bit more: at least 15 characters.', "Dis-m'en un peu plus : au moins 15 caractères.", '请多写一点：至少 5 个字。'),
- 'e_acepta': t('Falta marcar la casilla.', 'Please tick the box.', 'Il faut cocher la case.', '请勾选方框。'),
  'e_robot': t('No he podido comprobar que no eres un robot. Prueba otra vez.', 'I could not check that you are not a robot. Try again.', "Je n'ai pas pu vérifier que tu n'es pas un robot. Réessaie.", '无法验证你不是机器人，请重试。'),
  'e_limite': t('Ya has enviado varias. Prueba mañana.', 'You have already sent several. Try tomorrow.', 'Tu en as déjà envoyé plusieurs. Réessaie demain.', '你已提交多次，请明天再试。'),
  'e_repetida': t('Esa reseña ya está enviada.', 'That review has already been sent.', 'Cet avis a déjà été envoyé.', '该评价已提交。'),
